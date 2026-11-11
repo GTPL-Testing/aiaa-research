@@ -1,0 +1,31 @@
+# ============================================================================
+# World Script 01: Baseline (Onboard Dead-Reckoning Only, No Collaborative Vision)
+# ============================================================================
+world_script_name: "01_baseline_onboard_only"
+description: "All drones are constantly GNSS-denied and all collaborative camera links are disabled. Drones rely strictly on onboard MicoAir743 IMU + MTF-02P optical flow/ToF."
+
+collaborative_vision_enabled: false
+ardupilot_ekf_source_set: 2  # Source Set 2 = OpticalFlow XY + RangeFinder Z
+
+# Default visual topology (inactive when collaborative_vision_enabled is false)
+visual_links: []
+
+gnss_policy:
+  spatial_zones: []
+  agents:
+    p1: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p2: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p3: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p4: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p5: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p6: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    r1: { mode: "constant", state: "denied" }
+    r2: { mode: "constant", state: "denied" }
+    r3: { mode: "constant", state: "denied" }
+
+camera_fault_schedule: []
+
+comms_profile:
+  mean_delay_ms: 0.0
+  jitter_std_ms: 0.0
+  packet_drop_prob: 0.0

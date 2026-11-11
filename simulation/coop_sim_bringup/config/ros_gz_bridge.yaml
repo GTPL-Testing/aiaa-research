@@ -1,0 +1,109 @@
+# ============================================================================
+# ros_gz_bridge Configuration for Cooperative Navigation Arena
+# ============================================================================
+# Bridges Gazebo Harmonic world/sensor/control topics to ROS 2
+
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/sim/ground_truth/poses"
+  gz_topic_name: "/world/coop_nav_arena/dynamic_pose/info"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+# Drone Downward MTF-02P 6m ToF Rangefinders
+- ros_topic_name: "/r1/sensors/mtf02p/range"
+  gz_topic_name: "/world/coop_nav_arena/model/r1/link/base_link/sensor/mtf02p_tof/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/r2/sensors/mtf02p/range"
+  gz_topic_name: "/world/coop_nav_arena/model/r2/link/base_link/sensor/mtf02p_tof/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/r3/sensors/mtf02p/range"
+  gz_topic_name: "/world/coop_nav_arena/model/r3/link/base_link/sensor/mtf02p_tof/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+# Mobile Smartphone Ground Units (P1..P6) Velocity Commands & Odometry
+- ros_topic_name: "/p1/cmd_vel"
+  gz_topic_name: "/model/p1/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/p2/cmd_vel"
+  gz_topic_name: "/model/p2/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/p3/cmd_vel"
+  gz_topic_name: "/model/p3/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/p4/cmd_vel"
+  gz_topic_name: "/model/p4/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/p5/cmd_vel"
+  gz_topic_name: "/model/p5/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/p6/cmd_vel"
+  gz_topic_name: "/model/p6/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_ROS_OR_GZ
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/p1/odom"
+  gz_topic_name: "/model/p1/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/p2/odom"
+  gz_topic_name: "/model/p2/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/p3/odom"
+  gz_topic_name: "/model/p3/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/p4/odom"
+  gz_topic_name: "/model/p4/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/p5/odom"
+  gz_topic_name: "/model/p5/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/p6/odom"
+  gz_topic_name: "/model/p6/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS

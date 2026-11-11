@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <model name="landing_target">
+    <static>true</static>
+    <link name="pad_link">
+      <visual name="outer_ring">
+        <pose>0 0 0.002 0 0 0</pose>
+        <geometry>
+          <cylinder><radius>0.35</radius><length>0.004</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.95 0.55 0.05 1</ambient>
+          <diffuse>1.00 0.60 0.05 1</diffuse>
+        </material>
+      </visual>
+      <visual name="inner_bullseye">
+        <pose>0 0 0.005 0 0 0</pose>
+        <geometry>
+          <cylinder><radius>0.12</radius><length>0.004</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>1.00 1.00 1.00 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,102 @@
+# ============================================================================
+# Hardware Digital Twin Specifications (Derived from Fleet BOM Spreadsheet)
+# ============================================================================
+# Fleet: 3x Aerial Drones (r1, r2, r3) + 6x Mobile Smartphone Ground Units (p1..p6)
+
+drone_hardware:
+  frame:
+    model: "F450 Quadcopter Frame Kit with Integrated PDB"
+    wheelbase_m: 0.450
+    rotor_xy_offset_m: 0.1591   # 0.225 * cos(45 deg)
+    mass_kg: 1.350              # Frame + 4x 2212 motors + MicoAir743 + RPi4 + 3S 5200mAh LiPo
+    inertia_kg_m2:
+      ixx: 0.0152
+      iyy: 0.0152
+      izz: 0.0284
+    collision_radius_m: 0.30
+
+  propulsion:
+    motors: "2212 920KV Brushless Outrunner (CW/CCW)"
+    esc: "MicoAir AM32 55A 4-in-1 ESC 30x30"
+    propellers: "9450 Self-Tightening Composite (9.4x5.0 inch)"
+    battery: "Zeee 3S 11.1V 5200mAh 80C LiPo"
+    nominal_voltage_v: 11.1
+    max_rotor_velocity_rad_s: 1050.0
+    motor_Constant_n_s2_rad2: 8.54858e-06
+    moment_constant_m: 0.016
+    rotor_drag_coefficient: 8.06428e-05
+    time_constant_up_s: 0.018
+    time_constant_down_s: 0.025
+
+  flight_controller:
+    model: "MicoAir743 V2 (STM32H743)"
+    firmware: "ArduCopter SITL"
+    imu:
+      rate_hz: 200.0
+      gyro_noise_density_rad_s_sqrt_hz: 0.00018
+      gyro_bias_random_walk_rad_s2_sqrt_hz: 0.00002
+      accel_noise_density_m_s2_sqrt_hz: 0.0025
+      accel_bias_random_walk_m_s3_sqrt_hz: 0.00015
+
+  gnss_compass:
+    model: "HGLRC M100-5883 Micro GNSS (10th Gen M10 + QMC5883)"
+    rate_hz: 10.0
+    nominal_horiz_std_m: 0.60
+    nominal_vert_std_m: 1.10
+    compass_heading_std_deg: 1.5
+
+  optical_flow_rangefinder:
+    model: "MicoAir MTF-02P Optical Flow & 6m ToF LiDAR"
+    rate_hz: 50.0
+    tof_min_range_m: 0.02
+    tof_max_range_m: 6.00
+    tof_noise_std_m: 0.015
+    flow_fov_deg: 42.0
+    flow_vel_noise_std_m_s: 0.04
+
+  companion_computer:
+    model: "Raspberry Pi 4 Model B (4GB RAM) + Matek Micro 5V BEC"
+    os_middleware: "ROS 2 + MAVROS2 / DDS"
+
+  onboard_camera:
+    model: "Raspberry Pi Camera Module 3 Wide (12MP Sony IMX708, 120 deg Diagonal FOV)"
+    equipped_agents: ["r1", "r2"]
+    rate_hz: 30.0
+    resolution_px: [1920, 1080]
+    diagonal_fov_deg: 120.0
+    horizontal_fov_deg: 102.0
+    vertical_fov_deg: 67.0
+    min_range_m: 0.40
+    max_range_m: 25.00
+    # Camera mounting on R1/R2 relative to body base_link (X-forward, Y-left, Z-up)
+    # Slightly pitched down (-10 deg) or level (0 deg) to observe R3 in flight volume
+    mount_xyz_m: [0.10, 0.0, -0.02]
+    mount_rpy_deg: [0.0, 5.0, 0.0]
+    bearing_base_noise_rad: 0.0035       # ~0.20 deg base angular error
+    bearing_dist_scale_rad_per_m: 0.0004 # Additional angular noise per meter of distance
+    range_from_apparent_size: true
+    range_base_noise_m: 0.08
+    range_dist_scale_m_per_m: 0.025
+
+smartphone_ground_agent:
+  model: "Mobile Smartphone Camera Rig (Ground Drone / UGV)"
+  agents: ["p1", "p2", "p3", "p4", "p5", "p6"]
+  mass_kg: 1.50
+  max_linear_vel_m_s: 2.50
+  max_angular_vel_rad_s: 1.80
+  gnss_calibrated_std_m: 0.03
+  camera:
+    rate_hz: 30.0
+    resolution_px: [1920, 1080]
+    horizontal_fov_deg: 78.0
+    vertical_fov_deg: 60.0
+    min_range_m: 0.50
+    max_range_m: 30.00
+    mount_xyz_m: [0.0, 0.0, 0.25]
+    # Default upward tilt of 40 degrees so phones in the ground ring look up at R1/R2
+    default_pitch_up_deg: 40.0
+    bearing_base_noise_rad: 0.0030
+    bearing_dist_scale_rad_per_m: 0.00035
+    range_from_apparent_size: true
+    range_base_noise_m: 0.06
+    range_dist_scale_m_per_m: 0.020
