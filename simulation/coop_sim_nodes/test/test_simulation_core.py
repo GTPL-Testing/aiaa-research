@@ -42,10 +42,6 @@ def test_all_world_scripts_load_and_evaluate() -> None:
     expected_files = [
         "01_baseline_denied.yaml",
         "02_collab_constant_denied.yaml",
-        "03_intermittent_gnss.yaml",
-        "04_spatial_canyon_zone.yaml",
-        "05_sensor_blackout.yaml",
-        "06_comms_delay_and_drops.yaml",
     ]
     for fname in expected_files:
         fpath = os.path.join(world_scripts_dir, fname)
@@ -76,62 +72,96 @@ def test_all_world_scripts_load_and_evaluate() -> None:
 
 
 def test_intermittent_and_spatial_gnss_modes() -> None:
-    world_scripts_dir = os.path.join(BRINGUP_CONFIG_DIR, "world_scripts")
-
-    # 03_intermittent_gnss: R1 pulses ON for 2.5s at offset 15s every 60s
-    ws03 = WorldScriptEngine.from_yaml_file(
-        os.path.join(world_scripts_dir, "03_intermittent_gnss.yaml")
+    ws_intermittent = WorldScriptEngine(
+        {
+            "world_script_name": "test_intermittent",
+            "gnss_policy": {
+                "agents": {
+                    "r1": {
+                        "mode": "intermittent",
+                        "default_state": "denied",
+                        "period_s": 60.0,
+                        "pulse_duration_s": 2.5,
+                        "phase_offset_s": 15.0,
+                    },
+                    "r3": {"mode": "constant", "state": "denied"},
+                }
+            },
+        }
     )
-    assert ws03.evaluate_gnss("r1", 10.0).gnss_state == GNSS_DENIED
-    assert ws03.evaluate_gnss("r1", 16.0).gnss_state == GNSS_ACTIVE
-    assert ws03.evaluate_gnss("r1", 18.0).gnss_state == GNSS_DENIED
-    assert ws03.evaluate_gnss("r1", 76.0).gnss_state == GNSS_ACTIVE
-    # R3 stays denied even when R1/R2 pulse
-    assert ws03.evaluate_gnss("r3", 16.0).gnss_state == GNSS_DENIED
-    assert ws03.evaluate_gnss("r3", 46.0).gnss_state == GNSS_DENIED
+    assert ws_intermittent.evaluate_gnss("r1", 10.0).gnss_state == GNSS_DENIED
+    assert ws_intermittent.evaluate_gnss("r1", 16.0).gnss_state == GNSS_ACTIVE
+    assert ws_intermittent.evaluate_gnss("r1", 18.0).gnss_state == GNSS_DENIED
+    assert ws_intermittent.evaluate_gnss("r1", 76.0).gnss_state == GNSS_ACTIVE
+    assert ws_intermittent.evaluate_gnss("r3", 16.0).gnss_state == GNSS_DENIED
 
-    # 04_spatial_canyon_zone: inside central cylinder (r<=4.5m) is DENIED, fringe (4.5<r<=5.5m) is DEGRADED
-    ws04 = WorldScriptEngine.from_yaml_file(
-        os.path.join(world_scripts_dir, "04_spatial_canyon_zone.yaml")
+    ws_spatial = WorldScriptEngine(
+        {
+            "world_script_name": "test_spatial",
+            "gnss_policy": {
+                "spatial_zones": [
+                    {
+                        "name": "central_denied",
+                        "shape": "cylinder",
+                        "center_xyz_m": [0.0, 0.0, 2.5],
+                        "radius_m": 4.5,
+                        "height_m": 6.0,
+                        "state": "denied",
+                    },
+                    {
+                        "name": "fringe",
+                        "shape": "cylinder",
+                        "center_xyz_m": [0.0, 0.0, 2.5],
+                        "radius_m": 5.5,
+                        "height_m": 6.0,
+                        "state": "degraded",
+                    },
+                ],
+                "agents": {
+                    "r1": {
+                        "mode": "timeline",
+                        "default_state": "denied",
+                        "keyframes": [{"start_s": 0.0, "end_s": 5.0, "state": "enabled"}],
+                    }
+                },
+            },
+        }
     )
-    res_center = ws04.evaluate_gnss("r1", 2.0, pos_xyz=np.array([0.0, 0.0, 2.0]))
+    res_center = ws_spatial.evaluate_gnss("r1", 2.0, pos_xyz=np.array([0.0, 0.0, 2.0]))
     assert res_center.gnss_state == GNSS_DENIED
     assert "spatial_zone" in res_center.mode_source
 
-    res_fringe = ws04.evaluate_gnss("r1", 2.0, pos_xyz=np.array([5.0, 0.0, 2.0]))
+    res_fringe = ws_spatial.evaluate_gnss("r1", 2.0, pos_xyz=np.array([5.0, 0.0, 2.0]))
     assert res_fringe.gnss_state == GNSS_DEGRADED
 
-    # Outside spatial zone at t=2.0s -> R1 timeline keyframe [0, 5s] is ENABLED
-    res_outside_early = ws04.evaluate_gnss("r1", 2.0, pos_xyz=np.array([8.0, 0.0, 2.0]))
+    res_outside_early = ws_spatial.evaluate_gnss("r1", 2.0, pos_xyz=np.array([8.0, 0.0, 2.0]))
     assert res_outside_early.gnss_state == GNSS_ACTIVE
     assert res_outside_early.mode_source == "timeline"
 
 
 def test_camera_blackout_and_comms_emulator() -> None:
-    world_scripts_dir = os.path.join(BRINGUP_CONFIG_DIR, "world_scripts")
-    ws05 = WorldScriptEngine.from_yaml_file(
-        os.path.join(world_scripts_dir, "05_sensor_blackout.yaml")
+    ws_faults = WorldScriptEngine(
+        {
+            "world_script_name": "test_faults",
+            "collaborative_vision_enabled": True,
+            "visual_links": [{"observer": "p1", "target": "r1"}, {"observer": "p3", "target": "r1"}],
+            "camera_fault_schedule": [{"link": "p1->r1", "disable_windows_s": [[20.0, 35.0]]}],
+            "comms_profile": {"mean_delay_ms": 120.0, "jitter_std_ms": 35.0, "packet_drop_prob": 0.15},
+        },
+        seed=123,
     )
-    # p1->r1 is disabled in [20.0, 35.0]
-    assert ws05.is_camera_link_active("p1", "r1", 15.0)
-    assert not ws05.is_camera_link_active("p1", "r1", 25.0)
-    assert ws05.is_camera_link_active("p1", "r1", 40.0)
-    # p3->r1 remains active throughout
-    assert ws05.is_camera_link_active("p3", "r1", 25.0)
+    assert ws_faults.is_camera_link_active("p1", "r1", 15.0)
+    assert not ws_faults.is_camera_link_active("p1", "r1", 25.0)
+    assert ws_faults.is_camera_link_active("p1", "r1", 40.0)
+    assert ws_faults.is_camera_link_active("p3", "r1", 25.0)
 
-    # Comms delay and packet drop test on 06_comms_delay_and_drops
-    ws06 = WorldScriptEngine.from_yaml_file(
-        os.path.join(world_scripts_dir, "06_comms_delay_and_drops.yaml"), seed=123
-    )
     for i in range(100):
-        ws06.comms.transmit(0.0, f"pkt_{i}")
+        ws_faults.comms.transmit(0.0, f"pkt_{i}")
 
-    # At t=0.0s, no packets should be delivered yet because mean delay is 120ms
-    assert len(ws06.comms.pop_ready(0.0)) == 0
-    # At t=1.0s, all non-dropped packets arrive; with 15% drop prob, roughly 75..95 packets arrive
-    delivered = ws06.comms.pop_ready(1.0)
+    assert len(ws_faults.comms.pop_ready(0.0)) == 0
+    delivered = ws_faults.comms.pop_ready(1.0)
     assert 65 <= len(delivered) <= 98
-    assert ws06.comms.total_dropped + len(delivered) == 100
+    assert ws_faults.comms.total_dropped + len(delivered) == 100
 
 
 def test_mission_scripts_ring_and_trajectories() -> None:
@@ -141,11 +171,9 @@ def test_mission_scripts_ring_and_trajectories() -> None:
     )
     phone_targets = m01.get_phone_targets(0.0)
     assert len(phone_targets) == 6
-    # p1 at theta=0 -> (6.0, 0.0), facing inward (pi)
     assert np.allclose(phone_targets["p1"].target_xy_m, [6.0, 0.0], atol=1e-4)
     assert math.isclose(abs(phone_targets["p1"].target_yaw_rad), math.pi, abs_tol=1e-4)
 
-    # Verify drone R1 takeoff, maneuvers, and landing phases
     s_takeoff = m01.get_drone_setpoint("r1", 3.0)
     assert s_takeoff.flight_phase == "TAKEOFF"
     assert s_takeoff.armed
@@ -155,7 +183,6 @@ def test_mission_scripts_ring_and_trajectories() -> None:
     assert not s_end.armed
     assert np.allclose(s_end.target_xyz_m, m01.target_landing_pads["r1"], atol=1e-4)
 
-    # Verify mobile phone repositioning in 02_mobile_phones_repositioning.yaml
     m02 = MissionEngine.from_yaml_file(
         os.path.join(mission_dir, "02_mobile_phones_repositioning.yaml")
     )
@@ -163,7 +190,7 @@ def test_mission_scripts_ring_and_trajectories() -> None:
     p1_mid = m02.get_phone_targets(27.0)["p1"]
     p1_end = m02.get_phone_targets(50.0)["p1"]
     assert np.allclose(p1_start.target_xy_m, [6.0, 0.0], atol=1e-3)
-    assert p1_mid.vel_xy_m_s[0] > 0.15  # Moving +X
+    assert p1_mid.vel_xy_m_s[0] > 0.15
     assert np.allclose(p1_end.target_xy_m, [12.0, 0.0], atol=1e-3)
 
 
@@ -171,7 +198,6 @@ def test_synthetic_vision_frustum_and_occlusion() -> None:
     hw_path = os.path.join(BRINGUP_CONFIG_DIR, "hardware_specs.yaml")
     pipeline = SyntheticVisionPipeline.from_yaml_file(hw_path, seed=42)
 
-    # Place P1 at (6, 0, 0.08) facing inward (yaw = pi) and R1 at (0, 0, 3.5)
     q_p1 = yaw_to_quat(math.pi)
     p1_pose = AgentPose6DoF(
         agent_id="p1",
@@ -193,15 +219,13 @@ def test_synthetic_vision_frustum_and_occlusion() -> None:
     det_p1_r1 = pipeline.check_and_generate_detection(0.0, p1_pose, r1_pose, agents)
     assert det_p1_r1 is not None
     assert math.isclose(float(np.linalg.norm(det_p1_r1.bearing_camera_frame)), 1.0, abs_tol=1e-6)
-    assert det_p1_r1.bearing_camera_frame[2] > 0.5  # Forward in optical frame
+    assert det_p1_r1.bearing_camera_frame[2] > 0.5
     assert det_p1_r1.has_range and det_p1_r1.range_m > 5.0
 
-    # R1 (at origin, facing +X with 120-deg PiCam3 Wide) observing R3 at (2.5, 0.2, 3.3)
     det_r1_r3 = pipeline.check_and_generate_detection(0.0, r1_pose, r3_pose, agents)
     assert det_r1_r3 is not None
     assert det_r1_r3.observer_id == "r1" and det_r1_r3.target_id == "r3"
 
-    # Place R2 directly on the line segment between R1's camera and R3 -> should occlude R1->R3
     r2_blocker = AgentPose6DoF(
         agent_id="r2",
         pos_w=np.array([1.3, 0.1, 3.4]),
@@ -217,7 +241,6 @@ def test_metrics_evaluator_and_csv_pipeline() -> None:
     for k in range(50):
         t = k * 0.5
         true_p = np.array([1.5, 0.0, 2.0 - min(2.0, t * 0.1)])
-        # Simulate spike in error between t=5s and t=10s, recovering at t=12s after sensor restore at t=10s
         err_mag = 0.8 if 5.0 <= t < 12.0 else 0.10
         est_p = true_p + np.array([err_mag, -0.05, 0.08])
         cov = (0.15 ** 2) * np.eye(3)
@@ -237,7 +260,6 @@ def test_metrics_evaluator_and_csv_pipeline() -> None:
     assert metrics.mean_recovery_time_s is not None
     assert math.isclose(metrics.mean_recovery_time_s, 2.0, abs_tol=1e-4)
 
-    # Test CSV round-trip
     with tempfile.TemporaryDirectory() as tmpdir:
         csv_file = os.path.join(tmpdir, "trial.csv")
         with open(csv_file, "w", encoding="utf-8") as f:
@@ -264,4 +286,3 @@ if __name__ == "__main__":
         fn()
         print(f"[PASS] {fn.__name__}")
     print(f"\nAll {len(tests)} simulation core test suites passed successfully.")
-

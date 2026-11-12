@@ -18,6 +18,7 @@ import numpy as np
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseWithCovarianceStamped
+from nav_msgs.msg import Odometry
 from tf2_msgs.msg import TFMessage
 
 from coop_sim_msgs.msg import AgentStatus
@@ -94,6 +95,12 @@ class GroundTruthLoggerNode(Node):
         self.create_subscription(TFMessage, "/sim/ground_truth/poses", self._on_gt_poses, 10)
         for did in DRONES:
             self.create_subscription(
+                Odometry,
+                f"/{did}/odom",
+                lambda msg, d=did: self._on_odom(d, msg),
+                10,
+            )
+            self.create_subscription(
                 PoseWithCovarianceStamped,
                 f"/{did}/coop_nav/pose_cov",
                 lambda msg, d=did: self._on_est_pose(d, msg),
@@ -126,6 +133,10 @@ class GroundTruthLoggerNode(Node):
         }
         with open(self.meta_path, "w", encoding="utf-8") as f:
             json.dump(meta, f, indent=2)
+
+    def _on_odom(self, drone_id: str, msg: Odometry) -> None:
+        t = msg.pose.pose.position
+        self.true_xyz[drone_id] = np.array([t.x, t.y, t.z], dtype=np.float64)
 
     def _on_gt_poses(self, msg: TFMessage) -> None:
         for tf in msg.transforms:

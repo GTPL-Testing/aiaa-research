@@ -18,6 +18,7 @@ import numpy as np
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
+from nav_msgs.msg import Odometry
 from tf2_msgs.msg import TFMessage
 
 from coop_sim_nodes.core.math_utils import wrap_angle_pi
@@ -62,9 +63,22 @@ class PhoneMoverNode(Node):
         self.create_subscription(TFMessage, "/sim/ground_truth/poses", self._on_gt_poses, 10)
         for pid in PHONES:
             self.create_subscription(
+                Odometry,
+                f"/{pid}/odom",
+                lambda msg, p=pid: self._on_phone_odom(p, msg),
+                10,
+            )
+            self.create_subscription(
                 Twist,
                 f"/{pid}/coop_nav/cmd_vel",
                 lambda msg, p=pid: self._on_external_vel(p, msg),
+                10,
+            )
+        for did in DRONES:
+            self.create_subscription(
+                Odometry,
+                f"/{did}/odom",
+                lambda msg, d=did: self._on_drone_odom(d, msg),
                 10,
             )
 
@@ -72,10 +86,22 @@ class PhoneMoverNode(Node):
         self.get_logger().info("PhoneMoverNode initialized for mobile smartphone ring p1..p6.")
 
     def _elapsed_s(self) -> float:
-        return time.monotonic() - self._start_wall_s
+        return (time.monotonic() - self._start_wall_s) % 50.0
 
     def _on_external_vel(self, phone_id: str, msg: Twist) -> None:
         self.external_vel_cmds[phone_id] = msg
+
+    def _on_phone_odom(self, phone_id: str, msg: Odometry) -> None:
+        p = msg.pose.pose.position
+        r = msg.pose.pose.orientation
+        self.phone_xy[phone_id] = np.array([p.x, p.y], dtype=np.float64)
+        siny_cosp = 2.0 * (r.w * r.z + r.x * r.y)
+        cosy_cosp = 1.0 - 2.0 * (r.y * r.y + r.z * r.z)
+        self.phone_yaw[phone_id] = math.atan2(siny_cosp, cosy_cosp)
+
+    def _on_drone_odom(self, drone_id: str, msg: Odometry) -> None:
+        p = msg.pose.pose.position
+        self.drone_xy[drone_id] = np.array([p.x, p.y], dtype=np.float64)
 
     def _on_gt_poses(self, msg: TFMessage) -> None:
         for tf in msg.transforms:

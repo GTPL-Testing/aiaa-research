@@ -19,6 +19,7 @@ import numpy as np
 
 import rclpy
 from rclpy.node import Node
+from nav_msgs.msg import Odometry
 from tf2_msgs.msg import TFMessage
 
 from coop_sim_msgs.msg import VisualDetection
@@ -65,6 +66,13 @@ class SyntheticVisionNode(Node):
         }
 
         self.create_subscription(TFMessage, "/sim/ground_truth/poses", self._on_gt_poses, 10)
+        for aid in ALL_AGENTS:
+            self.create_subscription(
+                Odometry,
+                f"/{aid}/odom",
+                lambda msg, a=aid: self._on_odom(a, msg),
+                10,
+            )
 
         # 30 Hz camera measurement generation + 100 Hz delayed packet release
         self.create_timer(1.0 / 30.0, self._tick_vision_capture)
@@ -97,6 +105,16 @@ class SyntheticVisionNode(Node):
 
     def _elapsed_s(self) -> float:
         return time.monotonic() - self._start_wall_s
+
+    def _on_odom(self, agent_id: str, msg: Odometry) -> None:
+        t = msg.pose.pose.position
+        r = msg.pose.pose.orientation
+        self.agent_quats[agent_id] = np.array([r.x, r.y, r.z, r.w], dtype=np.float64)
+        self.agent_poses[agent_id] = AgentPose6DoF(
+            agent_id=agent_id,
+            pos_w=np.array([t.x, t.y, t.z], dtype=np.float64),
+            rot_w_b=quat_to_matrix(r.x, r.y, r.z, r.w),
+        )
 
     def _on_gt_poses(self, msg: TFMessage) -> None:
         for tf in msg.transforms:

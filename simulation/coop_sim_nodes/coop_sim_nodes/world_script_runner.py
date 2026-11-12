@@ -18,6 +18,7 @@ import numpy as np
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseWithCovarianceStamped
+from nav_msgs.msg import Odometry
 from tf2_msgs.msg import TFMessage
 
 from coop_sim_msgs.msg import AgentStatus, PeerStatePacket
@@ -66,6 +67,13 @@ class WorldScriptRunnerNode(Node):
 
         # Subscriptions
         self.create_subscription(TFMessage, "/sim/ground_truth/poses", self._on_gt_poses, 10)
+        for aid in ALL_AGENTS:
+            self.create_subscription(
+                Odometry,
+                f"/{aid}/odom",
+                lambda msg, a=aid: self._on_odom(a, msg),
+                10,
+            )
         self.create_subscription(PeerStatePacket, "/comms/tx", self._on_comms_tx, 50)
 
         # Timers: 10 Hz GNSS & status evaluation, 100 Hz comms delivery queue
@@ -80,6 +88,12 @@ class WorldScriptRunnerNode(Node):
 
     def _elapsed_s(self) -> float:
         return time.monotonic() - self._start_wall_s
+
+    def _on_odom(self, agent_id: str, msg: Odometry) -> None:
+        t = msg.pose.pose.position
+        r = msg.pose.pose.orientation
+        self.agent_positions[agent_id] = np.array([t.x, t.y, t.z], dtype=np.float64)
+        self.agent_orientations[agent_id] = np.array([r.x, r.y, r.z, r.w], dtype=np.float64)
 
     def _on_gt_poses(self, msg: TFMessage) -> None:
         for tf in msg.transforms:

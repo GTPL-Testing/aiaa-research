@@ -7,6 +7,7 @@
     <!-- F450 Base Link (Frame + MicoAir743 + RPi4 + 3S 5200mAh LiPo = 1.35kg) -->
     <!-- ================================================================== -->
     <link name="base_link">
+      <gravity>0</gravity>
       <inertial>
         <mass>1.350</mass>
         <inertia>
@@ -116,6 +117,7 @@
     <!-- Raspberry Pi Camera Module 3 Wide Link (120 deg Diagonal FOV)      -->
     <!-- ================================================================== -->
     <link name="camera_optical_link">
+      <gravity>0</gravity>
       <pose>0.10 0.0 -0.02 0 0.087266 0</pose>
       <inertial>
         <mass>0.012</mass>
@@ -144,14 +146,15 @@
     <!-- 4x 2212 920KV Motors + 9450 Propellers at +/- 0.1591m (450mm diag) -->
     <!-- ================================================================== -->
     <link name="rotor_0">
+      <gravity>0</gravity>
       <pose>0.1591 -0.1591 0.03 0 0 0</pose>
       <inertial>
         <mass>0.025</mass>
         <inertia><ixx>1e-5</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-4</iyy><iyz>0</iyz><izz>1e-4</izz></inertia>
       </inertial>
       <visual name="prop_0_visual">
-        <geometry><cylinder><radius>0.119</radius><length>0.008</length></cylinder></geometry>
-        <material><diffuse>0.9 0.2 0.2 0.7</diffuse></material>
+        <geometry><box><size>0.238 0.028 0.006</size></box></geometry>
+        <material><ambient>0.9 0.2 0.2 1</ambient><diffuse>0.95 0.25 0.25 1</diffuse></material>
       </visual>
     </link>
     <joint name="rotor_0_joint" type="revolute">
@@ -160,14 +163,15 @@
     </joint>
 
     <link name="rotor_1">
+      <gravity>0</gravity>
       <pose>-0.1591 0.1591 0.03 0 0 0</pose>
       <inertial>
         <mass>0.025</mass>
         <inertia><ixx>1e-5</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-4</iyy><iyz>0</iyz><izz>1e-4</izz></inertia>
       </inertial>
       <visual name="prop_1_visual">
-        <geometry><cylinder><radius>0.119</radius><length>0.008</length></cylinder></geometry>
-        <material><diffuse>0.2 0.2 0.2 0.7</diffuse></material>
+        <geometry><box><size>0.238 0.028 0.006</size></box></geometry>
+        <material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
       </visual>
     </link>
     <joint name="rotor_1_joint" type="revolute">
@@ -176,14 +180,15 @@
     </joint>
 
     <link name="rotor_2">
+      <gravity>0</gravity>
       <pose>0.1591 0.1591 0.03 0 0 0</pose>
       <inertial>
         <mass>0.025</mass>
         <inertia><ixx>1e-5</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-4</iyy><iyz>0</iyz><izz>1e-4</izz></inertia>
       </inertial>
       <visual name="prop_2_visual">
-        <geometry><cylinder><radius>0.119</radius><length>0.008</length></cylinder></geometry>
-        <material><diffuse>0.9 0.2 0.2 0.7</diffuse></material>
+        <geometry><box><size>0.238 0.028 0.006</size></box></geometry>
+        <material><ambient>0.9 0.2 0.2 1</ambient><diffuse>0.95 0.25 0.25 1</diffuse></material>
       </visual>
     </link>
     <joint name="rotor_2_joint" type="revolute">
@@ -192,19 +197,48 @@
     </joint>
 
     <link name="rotor_3">
+      <gravity>0</gravity>
       <pose>-0.1591 -0.1591 0.03 0 0 0</pose>
       <inertial>
         <mass>0.025</mass>
         <inertia><ixx>1e-5</ixx><ixy>0</ixy><ixz>0</ixz><iyy>1e-4</iyy><iyz>0</iyz><izz>1e-4</izz></inertia>
       </inertial>
       <visual name="prop_3_visual">
-        <geometry><cylinder><radius>0.119</radius><length>0.008</length></cylinder></geometry>
-        <material><diffuse>0.2 0.2 0.2 0.7</diffuse></material>
+        <geometry><box><size>0.238 0.028 0.006</size></box></geometry>
+        <material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
       </visual>
     </link>
     <joint name="rotor_3_joint" type="revolute">
       <parent>base_link</parent><child>rotor_3</child>
       <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
     </joint>
+
+    <!-- 3D Velocity Controller & Spinning Propeller Joint Controllers -->
+    <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
+      <link_name>base_link</link_name>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>rotor_0_joint</joint_name>
+      <initial_velocity>55.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>rotor_1_joint</joint_name>
+      <initial_velocity>55.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>rotor_2_joint</joint_name>
+      <initial_velocity>-55.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>rotor_3_joint</joint_name>
+      <initial_velocity>-55.0</initial_velocity>
+    </plugin>
+
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
   </model>
 </sdf>

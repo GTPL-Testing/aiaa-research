@@ -34,6 +34,43 @@
   gz_type_name: "gz.msgs.LaserScan"
   direction: GZ_TO_ROS
 
+# Drone 3D Velocity Commands (for direct Gazebo flight execution)
+- ros_topic_name: "/r1/cmd_vel"
+  gz_topic_name: "/model/r1/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/r2/cmd_vel"
+  gz_topic_name: "/model/r2/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/r3/cmd_vel"
+  gz_topic_name: "/model/r3/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/r1/odom"
+  gz_topic_name: "/model/r1/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/r2/odom"
+  gz_topic_name: "/model/r2/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/r3/odom"
+  gz_topic_name: "/model/r3/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
 # Mobile Smartphone Ground Units (P1..P6) Velocity Commands & Odometry
 - ros_topic_name: "/p1/cmd_vel"
   gz_topic_name: "/model/p1/cmd_vel"
@@ -69,7 +106,6 @@
   gz_topic_name: "/model/p6/cmd_vel"
   ros_type_name: "geometry_msgs/msg/Twist"
   gz_type_name: "gz.msgs.Twist"
-  direction: ROS_TO_ROS_OR_GZ
   direction: ROS_TO_GZ
 
 - ros_topic_name: "/p1/odom"

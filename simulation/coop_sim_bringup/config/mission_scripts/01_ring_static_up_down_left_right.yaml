@@ -12,6 +12,11 @@ phone_formation:
   # Each phone i is placed at angle theta_i = i * 2*pi/n and yawed inward (theta_i + pi)
   inward_facing: true
   camera_pitch_up_deg: 40.0
+  ring_translation_keyframes:
+    - { t_s: 0.0, center_xy_m: [0.0, 0.0], radius_m: 6.0 }
+    - { t_s: 15.0, center_xy_m: [0.8, 0.5], radius_m: 5.2 }
+    - { t_s: 30.0, center_xy_m: [-0.6, -0.4], radius_m: 6.4 }
+    - { t_s: 45.0, center_xy_m: [0.0, 0.0], radius_m: 6.0 }
   # Group assignments for camera aiming yaw refinement
   assignments:
     p1: { target: "r1", waypoints: [] }
