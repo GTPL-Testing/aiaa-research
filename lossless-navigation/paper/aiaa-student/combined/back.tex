@@ -11,9 +11,9 @@ coefficients; as passed to the solver it has about 1000 variables and 480 second
 LCvx, and one solve takes about 40~ms.
 
 \subsection{Setup}
-All results are numerical and use the vehicle of Table~\ref{tab:vehicle}. The baseline, denoted S, is a standard 6-DOF SCvx
+All results are numerical and use the vehicle of Table~\ref{tab:vehicle}. The baseline, denoted SCvx, is a standard 6-DOF successive convexification
 implementation \cite{mao2016,szmuk2018} on the quaternion rigid body with 35 intervals, virtual control, and a trust region,
-with the same planning limits. The program of Eqs.~\eqref{eq:prog} is denoted F. Both use the Clarabel interior-point solver
+with the same planning limits. The program of Eqs.~\eqref{eq:prog} is denoted CoP-SOCP. Both use the Clarabel interior-point solver
 on a four-core desktop processor. The simulated plant is the quaternion rigid body with mass-dependent inertia and lever arm,
 a $\pm15$~deg gimbal box with a 100~deg/s slew limit, a 400 to 1000~N throttle with a 2000~N/s slew limit, wind of up to
 3~m/s with gusts, 2\% thrust noise, a 5\% error in specific impulse, and gimbal misalignment. One tracking controller, a
@@ -23,41 +23,41 @@ toward a point up to 4~m away. A landing succeeds if the touchdown speed is at m
 and the tilt at most 5~deg.
 
 \subsection{Single Plans: Cost, Exactness, and Soundness}
-On eight in-air scenarios at equal final time, F uses 0.10\% more fuel than S on average and 0.28\% at most, with one SOCP
+On eight in-air scenarios at equal final time, CoP-SOCP uses 0.10\% more fuel than SCvx on average and 0.28\% at most, with one SOCP
 and a median solver time of 0.046~s against 25 to 35 SOCPs and 1.30~s. Its minimum feasible final time is 0.04 to 0.22~s
 longer, and up to 0.41~s longer on 4-s hops; this is the incompleteness of Proposition~\ref{prop:inc}. A lower bound on the fuel of every flight, valid in continuous time and for any guidance, follows from an affine multiplier
 $\lambda(t)$: integration by parts fixes $\int_0^{t_f}\lambda^{\mathsf T}T/m\,dt$ by the boundary data, and
 $\int_0^{t_f}\norm{T}/m\,dt\ge\int_0^{t_f}\lambda^{\mathsf T}T/m\,dt+\int_0^{t_f}\min_w(\norm{w}-\lambda^{\mathsf T}w)\,dt$, the minimum
 taken over the thrust accelerations the throttle range and pointing cone allow. This is the primer-vector bound \cite{lawden1963}
-with the actuator limits added. F is within 0.73\% of it on all eight scenarios, so at these final times no planner can save more than that. On the descent of a 50-m hop (hand-over 40 to 60~m up, up to 20~m off the pad, up to 3~m/s across and 6~m/s
-down), Proposition~\ref{prop:inc} and the same multipliers, checked at the vertices of 128 boxes, prove that F has a flyable
+with the actuator limits added. CoP-SOCP is within 0.73\% of it on all eight scenarios, so at these final times no planner can save more than that. On the descent of a 50-m hop (hand-over 40 to 60~m up, up to 20~m off the pad, up to 3~m/s across and 6~m/s
+down), Proposition~\ref{prop:inc} and the same multipliers, checked at the vertices of 128 boxes, prove that CoP-SOCP has a flyable
 plan from every state, at most 1.1 to 2.4~s longer than the shortest possible landing. To test Step~1 of the
-proof, the throttle and gimbal commands of F were applied without feedback to the quaternion rigid body with depleting mass
+proof, the throttle and gimbal commands of CoP-SOCP were applied without feedback to the quaternion rigid body with depleting mass
 and constant $\varepsilon$, integrated to a relative tolerance of $10^{-13}$: in 16 replays the vehicle came to rest within
 23~nm of the target, which is integration error. To test Theorem~\ref{thm:sound}, 300 random problems were each solved with
 the constants above and with randomly chosen ones; 458 of the 600 solves were feasible, and no plan violated a planning limit
 at any of 1201 instants. To test Proposition~\ref{prop:inc}, both planners and a nonconvex solver were run on 20 hops of
-exactly 4~s. No flyable plan was found for 11 of the targets, and F is infeasible at all 11; it is also infeasible at five of
-the nine targets where a plan exists. A 3-DOF LCvx program reports an optimal solution at all 20, which is the false
+exactly 4~s. No flyable plan was found for 11 of the targets, and CoP-SOCP is infeasible at all 11; it is also infeasible at five of
+the nine targets where a plan exists. The 3-DOF relaxation, a complete convex program, reports an optimal solution at all 20, which is the false
 feasibility that Theorem~\ref{thm:A} predicts for a complete program.
 
 \subsection{Closed Loop with Computation Time Counted}
 Simulation studies of guidance commonly apply each plan at the instant its state was sampled. Here a plan computed from the
-state at time $t$ becomes active at $t$ plus its solver time, and each planner replans as soon as it can: S at most every
-0.5~s and F every 0.1~s. Table~\ref{tab:closed} and Fig.~\ref{fig:td} give the results. Both planners land every case. F is more accurate
+state at time $t$ becomes active at $t$ plus its solver time, and each planner replans as soon as it can: SCvx at most every
+0.5~s and CoP-SOCP every 0.1~s. Table~\ref{tab:closed} and Fig.~\ref{fig:td} give the results. Both planners land every case. CoP-SOCP is more accurate
 laterally by more than an order of magnitude, touches down more slowly, and moves the gimbal a third as far. On hops it uses
 5\% more fuel, because it flies them slightly longer. With every solver time multiplied by four, to represent a slower flight
-computer, S fails four of the 30 hops, and F, replanning every 0.2~s, fails none. The mechanism is
-the cost of a plan. A plan of F is as good as a plan of S: given the same 1-Hz replanning rate, zero computation delay, and
+computer, SCvx fails four of the 30 hops, and CoP-SOCP, replanning every 0.2~s, fails none. The mechanism is
+the cost of a plan. A plan of CoP-SOCP is as good as a plan of SCvx: given the same 1-Hz replanning rate, zero computation delay, and
 the same final time, the two are equally accurate laterally (medians of 3.1~cm in the air and 2.4~cm on hops for each). What
-F adds is that a plan costs 30~ms instead of 1~s, so the vehicle is corrected five to ten times as often from a state that
+CoP-SOCP adds is that a plan costs 30~ms instead of 1~s, so the vehicle is corrected five to ten times as often from a state that
 is tens of milliseconds old. That is the accuracy in Table~\ref{tab:closed}, it is the relevant comparison for a flight
 computer, where computation is never free, and its margin widens as the processor slows.
 
 %%CLOSEDTABLE%%
 %%TDFIG%%
 \subsection{Limitations}
-F is worse than S in fuel on short hops and in minimum flight time. The slew-rate limits are outside
+CoP-SOCP is worse than SCvx in fuel on short hops and in minimum flight time. The slew-rate limits are outside
 Theorem~\ref{thm:sound}; fewer than 1\% of replans failed the check and were not flown. Theorem~\ref{thm:sound} is proved here
 and tested numerically but is not machine-checked, apart from Eq.~\eqref{eq:cop} for constant mass, and it has not had an
 independent reader as Theorem~\ref{thm:Bstar} has. The assumption of constant $\varepsilon$ must be confirmed from measured mass

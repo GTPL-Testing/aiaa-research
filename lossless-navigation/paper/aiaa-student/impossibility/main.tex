@@ -453,8 +453,8 @@ Landings were sought with a nonconvex solver \cite{ipopt} from several initial g
 land 1, 2, or 3~m away, but no landing on the launch point was found, from symmetric guesses or from nine asymmetric ones
 built from the off-axis solutions. A vehicle that is rising too fast for the time allowed must shed vertical impulse; with a
 minimum throttle it can do so only by tilting, and tilting carries it sideways. The reachable landing points form a ring, and
-the set of landable data, which contains the data for a landing 1~m to either side but not their average, is not convex. A
-3-DOF LCvx program reports an optimal solution in all 20 cells of Fig.~\ref{fig:ring}, including the five in which no
+the set of landable data, which contains the data for a landing 1~m to either side but not their average, is not convex. The
+3-DOF relaxation, a complete convex program, reports an optimal solution in all 20 cells of Fig.~\ref{fig:ring}, including the five in which no
 landing was found, which is the failure that Theorem~\ref{thm:A} predicts for a complete program. That no landing was found
 is evidence, not a proof of infeasibility.
 

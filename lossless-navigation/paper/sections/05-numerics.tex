@@ -110,11 +110,3 @@ straight-below landing is infeasible while an offset landing is feasible. Numeri
 $\conv L$ but not in $L$ once $v_{0z}\gtrsim7.73$~m/s. By Theorem~D every state-linear relaxation of the minimum-landing-error problem reports
 error $0$ at such data. Numerical; the hole is not certified.}\label{fig:annulus}
 \end{figure}
-
-\subsection{What 3-DOF LCvx asks of the vehicle}
-The current guidance stack of the motivating vehicle solves a 3-DOF LCvx SOCP and hands only the thrust magnitude to the attitude
-tracker. Its stored solutions contain thrust-direction jumps of $14.8^\circ$ within 24~ms and $180^\circ$ azimuth flips at
-zero-order-hold switches. These demand roughly $10^3$~rad/s$^2$, against 1--3.5~rad/s$^2$ available. The relaxation is also not tight
-on the stored minimum-throttle arc (296~N delivered against $\sigma m=400$~N), consistent with \cref{thm:CS}, which places lossiness at
-minimum throttle. Together with \cref{thm:C6} (an upright body has effective cone $0$), this shows that the 5-DOF/6-DOF coupling is a
-first-order issue for this vehicle, independent of the size of the nonconvexity.
