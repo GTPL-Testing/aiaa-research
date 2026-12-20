@@ -1,0 +1,7 @@
+random draws (200000): {'B1': '0.999999999675', 'B2': '0.999891304182', 'B3': '0.999797865907', 'B4lo': '0.999999999505', 'B4hi': '0.999997108795', 'B5': '0.999844825276'}
+B1    max LHS/RHS = 1.000000000000   (tilt  54.1 deg)   holds
+B2    max LHS/RHS = 1.000000000000   (tilt   0.0 deg)   holds
+B3    max LHS/RHS = 1.000000000000   (tilt   5.4 deg)   holds
+B4lo  max LHS/RHS = 1.000000000000   (tilt   0.0 deg)   holds
+B4hi  max LHS/RHS = 1.000000000000   (tilt   0.0 deg)   holds
+B5    max LHS/RHS = 1.000000000000   (tilt   0.0 deg)   holds

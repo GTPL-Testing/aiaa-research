@@ -1,5 +1,8 @@
 # numerics/independent-check: a second look at the impossibility result
 
+The check of the landing algorithm's soundness theorem (Theorem F, `math/10`) is in [`THEOREM-F.md`](THEOREM-F.md)
+(scripts `fcheck.py`, `f1` to `f4`). This page covers the impossibility result.
+
 November 2026. I read the shared 40-page PDF of the paper (dated 7 November 2026, not the same build as the
 committed `paper/main-share.pdf`) on its own, re-derived the proofs by hand, and tried to break the theorems with
 a simulator written from that PDF alone (`m1.py`). Only after that did I open this repository,

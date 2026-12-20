@@ -47,10 +47,11 @@ certificates and the software.
   limits with depleting mass on a vehicle that turns itself by deflecting its thrust, and their proof.
 - **Evidence.** Proved on paper (`math/10-landing-proof.md`), tested numerically (27 tests, replays, a 600-solve stress
   test), benchmarked in simulation against successive convexification.
-- **Honest limits, stated in the paper.** The soundness theorem has had no independent reader and is machine-checked
-  only in its first step. Slew-rate limits are checked per plan, not guaranteed. Nothing has run on hardware. It is
+- **Honest limits, stated in the paper.** The soundness theorem has had one independent reader
+  (`numerics/independent-check/THEOREM-F.md`: all six lemmas hold, five wording fixes) and is machine-checked only in
+  its first step. Slew-rate limits are checked per plan, not guaranteed. Nothing has run on hardware. It is
   worse than successive convexification on hop fuel and on minimum flight time.
-- **Still needs.** An independent check of the theorem, in the style of `numerics/independent-check/`; confirmation
+- **Still needs.** The five wording fixes from the independent check; confirmation
   from measured mass properties that the center of percussion stays put; ideally hardware or flight data.
 
 ## The combined paper (1+2)
