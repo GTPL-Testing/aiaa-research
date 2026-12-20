@@ -96,6 +96,48 @@ follows flight time.
 | S7 | 6.95 | 6.99 | +0.04 | 3.1646 | 3.1835 | +0.60 % |
 | S8 | 7.96 | 8.08 | +0.11 | 3.5676 | 3.6174 | +1.40 % |
 
+### Certified lower bounds (added 2026-12-20)
+
+The "lower bound" column above is the 3-DoF relaxation solved with piecewise-constant thrust on 35 intervals. Claim N7
+covers it in continuous time only; the discretized number is not guaranteed to be below the continuous optimum. The
+certificate in `gtpl_guidance/fuelbound.py` closes that gap. It is Lagrangian (primer-vector) duality with an affine
+multiplier lam(t) = l0 + l1 t: integration by parts fixes int lam.(T/m) dt by the boundary data, the pointwise minimum of
+||T/m|| - lam.(T/m) over the throttle range and the thrust-pointing cone (tilt limit plus the largest gimbal deflection)
+has a closed form, and a one-sided Riemann sum bounds the integral, so the result has no quadrature or discretization
+error. Attitude, rates and path constraints are dropped, so the bound holds for every flight of the full 6-DoF model
+under any guidance. With the throttle range and cone dropped and ||lam|| <= 1 it reduces to the closed-form two-moment
+bound ||B||/t_f + ||D - B/t_f|| (the "moment bound" column; it is the primer-vector bound of Lawden and appears as the
+benchmark bound in the LCvx/OS-GLCvx note the team reviewed in December 2026). The same multipliers used as Farkas
+certificates prove that no flight of a given duration exists; checked on a 0.01 s grid from 2 s up to the value shown.
+
+| scenario | t_f [s] | moment bound [kg] | certified bound [kg] | 3-DoF ZOH [kg] | B | S | F, one SOCP | certified min t_f, planning / physical [s] | min t_f B / F [s] |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 | 8.87 | 3.8455 | 3.8455 | 3.8455 | +0.00 % | +0.00 % | +0.00 % | 7.93 / 6.81 | 8.37 / 8.41 |
+| S2 | 8.89 | 3.8601 | 3.8736 | 3.8741 | +0.45 % | +0.44 % | +0.73 % | 7.99 / 6.86 | 8.39 / 8.61 |
+| S3 | 7.71 | 3.5312 | 3.5313 | 3.5313 | +0.04 % | +0.01 % | +0.01 % | 6.99 / 5.95 | 7.21 / 7.27 |
+| S4 | 8.77 | 3.8944 | 3.8996 | 3.8998 | +0.19 % | +0.20 % | +0.25 % | 8.00 / 6.86 | 8.27 / 8.41 |
+| S5 | 8.02 | 3.7098 | 3.7198 | 3.7200 | +0.37 % | +0.36 % | +0.57 % | 7.27 / 6.18 | 7.52 / 7.65 |
+| S6 | 8.61 | 3.9993 | 4.0080 | 4.0083 | +0.26 % | +0.25 % | +0.44 % | 7.90 / 6.74 | 8.11 / 8.29 |
+| S7 | 7.45 | 3.3764 | 3.3764 | 3.3764 | +0.02 % | +0.02 % | +0.03 % | 6.71 / 5.71 | 6.95 / 6.99 |
+| S8 | 8.46 | 3.7641 | 3.7675 | 3.7676 | +0.13 % | +0.13 % | +0.22 % | 7.65 / 6.56 | 7.96 / 8.08 |
+
+B above the certified bound: mean +0.18 %, max +0.45 %.
+S above the certified bound: mean +0.18 %, max +0.44 %.
+F1 above the certified bound: mean +0.28 %, max +0.73 %.
+
+What this adds:
+
+- **The planners' fuel is now measured against the true optimum, not against each other.** At these final times no flight
+  by any planner can use less than the certified bound, and F is at most 0.73 % above it (mean 0.28 %). B and S are at most
+  0.45 % above it.
+- **The 3-DoF ZOH number was right.** It agrees with the certified bound to 0.015 %, so the earlier "lower bound" column
+  can be read as a lower bound for these cases.
+- **Minimum flight time.** Under the planning limits no flight is shorter than 6.7 to 8.0 s on these scenarios. F's
+  minimum t_f is 0.27 to 0.62 s above that bound and B's 0.21 to 0.44 s. The bound ignores the attitude dynamics, so
+  part of that gap is the time any real flight needs to rotate; it is an upper limit on F's loss, not a measurement of it.
+- **Cost.** Each fuel bound takes 0.1 to 0.3 s (six-parameter search, then one rigorous evaluation). Script:
+  `scripts/certify_bounds.py` -> `results/bounds_cert.json`; tests: `tests/test_fuelbound.py`.
+
 ## 2. Exactness: open-loop replay
 
 The plan's throttle and gimbal commands are fed, with no feedback, to the full quaternion rigid body with depleting
@@ -381,3 +423,56 @@ Worse:
 Not tested: flight hardware timing; the club's Rust simulator and real MPC; actuator lag; state-estimation error;
 a vehicle whose centre of percussion moves by more than the 1 % of the simulator's mass table; SCvx variants (PTR,
 free final time) or retuned SCvx parameters; SCvx or B with a faster solver implementation.
+
+## 10. Guarantee over the whole descent envelope of a 50 m hop (added 2026-12-20)
+
+Sections 1 to 9 test chosen cases. This section proves a statement for every state in a region, with no sampling.
+
+**Envelope.** The hand-over to landing guidance during the descent of a 50 m hop: CG 40 to 60 m above the pad and
+0 to 20 m from it horizontally, horizontal velocity up to 3 m/s in each axis, vertical velocity 0 to −6 m/s, upright
+and not rotating, gimbal centred, mass 80 kg or 77 kg, planning limits. By the symmetry of the problem about the
+vertical through the pad, the offset is taken along +x and the cross velocity as non-negative. Split into 64 boxes per
+mass (5 m by 5 m by 3 m/s by 3 m/s by 3 m/s).
+
+**Method** (`scripts/certify_envelope.py`, `results/envelope_cert.json`).
+
+- *Planner side.* For a fixed final time, the set of initial positions and velocities at which program F is feasible
+  is convex (Proposition 1 of the algorithm paper: the state enters the program only through linear equalities). So if F
+  is feasible at all 32 corners of a box at one final time t_hi, it is feasible at every state inside, and by Theorem F
+  every such plan is flyable. Corners count only if Clarabel reports `optimal` (not `optimal_inaccurate`) with zero
+  state-constraint slack. t_hi is the first multiple of 0.05 s that works for all corners.
+- *Lower side.* The infeasibility margin of one multiplier is affine in the initial state, so one multiplier that
+  certifies every corner certifies the whole box: no flight of duration t_lo leaves the box and lands, under the
+  planning throttle and pointing limits and the rotation time of the rigid body (angular acceleration at most
+  T_max sin(deflection)/(eps m_dry) = 2.95 rad/s^2, from rest). Because the vehicle can hover at any admissible mass,
+  a flight that lands earlier could hover and land at t_lo, so no flight is shorter than t_lo either.
+
+**Result.** All 128 boxes are certified.
+
+| mass | F lands within (every state) | no flight shorter than | margin t_hi − t_lo per box, min / median / max |
+|---|---|---|---|
+| 80 kg | 7.55 to 9.70 s | 6.40 to 7.91 s | 1.09 / 1.43 / 2.14 s |
+| 77 kg | 7.10 to 9.30 s | 5.92 to 7.39 s | 1.14 / 1.46 / 2.35 s |
+
+The margin grows with horizontal offset (1.1 to 1.5 s on the pad axis, up to 2.1 to 2.4 s at 15 to 20 m with 3 m/s
+outward velocity). It took 105 CPU-minutes and 17 715 SOCPs.
+
+**What it proves.** From every hand-over state in the envelope, at both masses, planner F returns a plan, the plan is
+flyable within the planning limits at every instant (Theorem F, to solver tolerance), and its flight time is within the
+box's margin of the shortest landing any guidance could achieve. So, within the model, landing guidance has a
+flyable plan from every state in the envelope.
+
+**What it does not prove, and why.**
+
+- *A small margin.* The margin is an upper limit on F's loss, not its size. It has three parts: the spread of the true
+  minimum time across a box (smaller boxes shrink it), the looseness of the lower bound, and F's own loss. On single
+  states the bound sits 0.3 to 1.0 s below F's minimum time, while the best 6-DoF plan found by planners B and S is only
+  0.04 to 0.22 s faster than F (section 1). Most of the margin is therefore the bound: a convex certificate cannot see
+  that the thrust direction is tied to a body that must turn, which is the same coupling that makes exact lossless
+  convexification impossible.
+- *Masses between 77 and 80 kg, initial tilt, body rate or gimbal deflection.* Each enters the program nonlinearly, so
+  the corner argument does not cover them; they need their own grid points.
+- *Pad hops.* The short hops of sections 3 and 4 (launched at 5 to 6 m/s from the pad toward a point up to 4 m away,
+  about 4 s) are where the landable set is proved nonconvex by a visible amount; F is infeasible at 5 of 9 reachable
+  targets there. That case is not part of a 50 m hop's descent.
+

@@ -25,7 +25,13 @@ and the tilt at most 5~deg.
 \subsection{Single Plans: Cost, Exactness, and Soundness}
 On eight in-air scenarios at equal final time, F uses 0.10\% more fuel than S on average and 0.28\% at most, with one SOCP
 and a median solver time of 0.046~s against 25 to 35 SOCPs and 1.30~s. Its minimum feasible final time is 0.04 to 0.22~s
-longer, and up to 0.41~s longer on 4-s hops; this is the incompleteness of Proposition~\ref{prop:inc}. To test Step~1 of the
+longer, and up to 0.41~s longer on 4-s hops; this is the incompleteness of Proposition~\ref{prop:inc}. A lower bound on the fuel of every flight, valid in continuous time and for any guidance, follows from an affine multiplier
+$\lambda(t)$: integration by parts fixes $\int_0^{t_f}\lambda^{\mathsf T}T/m\,dt$ by the boundary data, and
+$\int_0^{t_f}\norm{T}/m\,dt\ge\int_0^{t_f}\lambda^{\mathsf T}T/m\,dt+\int_0^{t_f}\min_w(\norm{w}-\lambda^{\mathsf T}w)\,dt$, the minimum
+taken over the thrust accelerations the throttle range and pointing cone allow. This is the primer-vector bound \cite{lawden1963}
+with the actuator limits added. F is within 0.73\% of it on all eight scenarios, so at these final times no planner can save more than that. On the descent of a 50-m hop (hand-over 40 to 60~m up, up to 20~m off the pad, up to 3~m/s across and 6~m/s
+down), Proposition~\ref{prop:inc} and the same multipliers, checked at the vertices of 128 boxes, prove that F has a flyable
+plan from every state, at most 1.1 to 2.4~s longer than the shortest possible landing. To test Step~1 of the
 proof, the throttle and gimbal commands of F were applied without feedback to the quaternion rigid body with depleting mass
 and constant $\varepsilon$, integrated to a relative tolerance of $10^{-13}$: in 16 replays the vehicle came to rest within
 23~nm of the target, which is integration error. To test Theorem~\ref{thm:sound}, 300 random problems were each solved with

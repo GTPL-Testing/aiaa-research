@@ -20,7 +20,7 @@ def between(s, a, b, keep_a=True):
 
 
 # vehicle model and center of percussion, without the schematic figure
-model = between(alg, r'\section{Vehicle Model and the Center of Percussion}', r'\section{Why an Exact Convex Formulation Does Not Exist}')
+model = between(alg, r'\section{Vehicle Model and the Center of Percussion}', r'\section{Limits of an Exact Convex Formulation}')
 fig = between(model, r'\begin{figure}[t]', r'\end{figure}') + r'\end{figure}' + '\n\n'
 model = model.replace(fig, '').replace(r' (Fig.~\ref{fig:schematic})', '')
 model = model.replace(r'\section{Vehicle Model and the Center of Percussion}\label{sec:model}',

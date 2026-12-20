@@ -146,7 +146,7 @@ that the point $y=r+\varepsilon b$, the center of percussion, obeys
 provided $\varepsilon$ is constant. The lateral thrust does not appear. Seen from $y$, the gimbaled vehicle is a point mass
 whose thrust is locked to the body axis. We assume throughout that $\varepsilon$ is constant along the flight. For constant mass
 this holds exactly; with depleting mass it requires $J_t$ to scale with $mL$. The mass-property table of the vehicle's
-simulator gives $\varepsilon=1.352$, 1.340, and 1.321~m at 79.9, 75, and 70.4~kg, so the assumption is in error by about 1\% over a descent.
+simulator gives $\varepsilon=1.352$, 1.340, and 1.321~m at 79.9, 75, and 70.4~kg, so the assumption is in error by about 1\% over the 3 to 4~kg a 50-m hop burns, and by 4\% over the whole propellant load.
 The guarantee of Sec.~\ref{sec:proof} is exact for the model with constant $\varepsilon$ and does not extend to that variation;
 its effect is measured in Sec.~\ref{sec:results} and is left to feedback.
 
@@ -298,7 +298,8 @@ therefore applies at every instant, with $\sigma(t)=\sum_jB_j(t)\sigma^j$.
 
 \emph{Step 5: mass.} Let $z=\ln m$, so that $\dot z=-\alpha\tau$ and $p\le\tau\le\sigma(t)$. On span $s$,
 $z(t)\le z(t_s)\le\ln m_0-\alpha\int_0^{t_s}u_z\,\mathrm dt=z_{up,s}$ and $z(t)\ge z(t_{s+1})\ge\ln m_0-\alpha\int_0^{t_{s+1}}\sigma\,\mathrm dt=z_{lo,s}$,
-using the last of Eqs.~\eqref{eq:hull}. Because $e^{-z}$ is decreasing and convex, a chord lies above it and a tangent below it,
+using the last of Eqs.~\eqref{eq:hull}. With the feasible point fixed, $z_{lo,s}$ and $z_{up,s}$ are numbers, so the rows of
+Eq.~\eqref{eq:mass} are half-planes with constant parameters on the span and Step~4 applies to them. Because $e^{-z}$ is decreasing and convex, a chord lies above it and a tangent below it,
 so Eq.~\eqref{eq:mass} gives $p(t)\ge\Tmin e^{-z(t)}$ and $\sigma(t)\le\Tmax e^{-z(t)}$, that is,
 $\Tmin\le mp\le m\tau=\norm T\le m\sigma\le\Tmax$. The fuel bound is $z(t_f)\ge z_{lo,S}$.
 \end{proof}
@@ -366,6 +367,26 @@ nearly the same for any planner, because the boundary conditions fix the total i
 difference is the work: one SOCP against 25 to 35. Program~\eqref{eq:prog} needs a slightly longer flight at the limit, which
 is the incompleteness of Proposition~\ref{prop:inc}.
 
+Comparing against S shows only that F is close to another local method. To measure the distance to the true optimum, the fuel of
+every flight is bounded from below. The center of mass obeys $\dot v=T/m-g_0\ez$, and the rocket equation gives
+$\int_0^{t_f}\norm{T}/m\,dt=\alpha^{-1}\ln(m_0/m(t_f))$, so a lower bound on that integral is a lower bound on the fuel. For an affine
+multiplier $\lambda(t)=\lambda_0+\lambda_1t$ with $\lambda_0,\lambda_1\in\mathbb{R}^3$, integration by parts makes
+$\Phi(\lambda)=\int_0^{t_f}\lambda^{\mathsf T}T/m\,dt$ a function of the boundary positions and velocities alone, and
+\begin{equation}\label{eq:lb}
+\int_0^{t_f}\frac{\norm{T}}{m}\,dt\;\ge\;\Phi(\lambda)+\int_0^{t_f}\min_{w\in\mathcal{W}(t)}\bigl(\norm{w}-\lambda(t)^{\mathsf T}w\bigr)\,dt ,
+\end{equation}
+where $\mathcal{W}(t)$ holds the thrust accelerations allowed by the throttle range, at the mass bounds $m_0-\alpha\Tmax t\le m\le m_0$,
+within a cone about $\ez$ whose half-angle is the tilt limit plus the largest gimbal deflection. The inner minimum has a closed form,
+every $\lambda$ gives a valid bound, and the outer integral is bounded by a one-sided Riemann sum, so the bound has no
+discretization error. Because attitude, rates, and path constraints are dropped, it holds for every flight of the full model,
+whatever its guidance. With $\norm{\lambda(t)}\le1$ and without the throttle and cone it reduces to the classical primer-vector
+bound $\norm{B}/t_f+\norm{D-B/t_f}$, where $D=\int_0^{t_f}T/m\,dt$ and $B=\int_0^{t_f}(t_f-t)T/m\,dt$ are fixed by the boundary
+data \cite{lawden1963}. Maximizing Eq.~\eqref{eq:lb} over the six entries of $\lambda_0,\lambda_1$ takes under 0.3~s. On the
+eight scenarios F is within 0.73\% of this bound (0.28\% on average) and S within 0.44\%, so no flight, by any planner, saves
+more than 0.73\% over F at these final times. The same multipliers, used as Farkas certificates of infeasibility, show that no
+flight within the planning limits is shorter than 6.7 to 8.0~s on these scenarios; the minimum final time of F exceeds that bound
+by 0.27 to 0.62~s and that of the iterative planner by 0.21 to 0.44~s.
+
 \begin{table}[t]\centering
 \caption{Single plans on eight in-air scenarios}\label{tab:open}
 \small
@@ -374,12 +395,31 @@ is the incompleteness of Proposition~\ref{prop:inc}.
 Convex programs per plan & 25 to 35 & 1 \\
 Solver time per plan, median, s & 1.30 & 0.046 \\
 Fuel at equal final time, relative to S & reference & $+0.10\%$ mean, $+0.28\%$ maximum \\
+Fuel above the lower bound of Eq.~\eqref{eq:lb}, maximum & $0.44\%$ & $0.73\%$ \\
 Minimum feasible final time, s & reference\textsuperscript{a} & $+0.04$ to $+0.22$ \\
 Open-loop replay error, planner's own model & 2 nm to 10 $\mu$m & at most 23 nm \\
 Open-loop replay error, plant mass table, median, m & 0.45 & 0.03 \\\bottomrule
 \multicolumn{3}{@{}l}{\footnotesize\textsuperscript{a}Minimum certified final time of the iterative planner of Ref.~\cite{repo}, at which S also converges.}
 \end{tabular}
 \end{table}
+
+\subsection{A Guarantee over the Descent Envelope}
+The comparisons above concern chosen cases. Proposition~\ref{prop:inc} and Eq.~\eqref{eq:lb} also give statements for every
+state of a region. For fixed $t_f$ the initial positions and velocities at which F is feasible form a convex set, so if F is
+feasible at every vertex of a box of initial states, it is feasible, and by Theorem~\ref{thm:sound} flyable, from every state in
+the box. In the other direction the infeasibility margin of a fixed multiplier is affine in the initial state, so one multiplier
+that certifies every vertex certifies the box, and because the vehicle can hover at every admissible mass a flight that landed
+sooner could hover until $t_f$, so no shorter flight exists either. The bound here adds the rotation time of the body, which
+starts and ends at rest with angular acceleration at most 2.95~rad/s$^2$ (maximum thrust at the largest gimbal deflection on
+the dry vehicle). We applied this to the
+hand-over to landing guidance in the descent of a 50-m hop: 40 to 60~m above the pad, up to 20~m from it, horizontal velocity up
+to 3~m/s per axis, descent rate up to 6~m/s, upright and not rotating, at 80 and 77~kg, in 128 boxes of 5~m and 3~m/s. Every box
+was certified, with Clarabel required to report an optimal solution with zero state-constraint slack at each vertex. From every
+state in this envelope F returns a flyable plan, of at most 9.7~s, and its flight time exceeds the shortest possible landing by
+at most 1.1 to 2.4~s depending on the box (median 1.4~s). Most of that margin is the bound, not F: on single states the bound
+lies 0.3 to 1.0~s below F, while the best plans of the iterative planners are only 0.04 to 0.22~s faster than F, because a convex
+certificate cannot see that the thrust is tied to a body that must turn. Masses between the two values, initial tilt, rate,
+and gimbal deflection enter the program nonlinearly and are not covered by the vertex argument.
 
 \subsection{Exactness, Model Error, and Soundness}
 To test Step~1 of the proof, the throttle and gimbal commands of F were applied without feedback to the quaternion rigid body
@@ -445,7 +485,9 @@ fallback was tried, and a flight implementation should bound that chain. Theorem
 numerically but is not machine-checked, apart from Eq.~\eqref{eq:cop}, which is machine-checked for constant mass \cite{repo}. The assumption of constant
 $\varepsilon$ must be confirmed from measured mass properties, and a guarantee that tolerates a bounded variation of
 $\varepsilon$ is not available. Nothing here has been run on flight hardware, with actuator lag, or
-with state-estimation error, and the SCvx baseline was not retuned or reimplemented for speed. The proof of
+with state-estimation error, and the SCvx baseline was not retuned or reimplemented for speed. Theorem~\ref{thm:sound} is
+stated for exact feasibility; a numerical solution violates the rows by up to the solver tolerance (about $10^{-6}$ here), which
+the margins between planning and physical limits absorb, and every plan is checked before it is flown. The proof of
 Theorem~\ref{thm:sound} and the experiments have not been reproduced independently; the software, its tests, the result
 files, and the scripts that regenerate each table are public for that purpose \cite{repo}.
 
@@ -461,7 +503,7 @@ value is its speed and its lack of tuning. It has no initial guess, trust region
 to replan at the rate of the control system. That speed is what produced the order-of-magnitude gain in touchdown accuracy over successive
 convexification in our simulations, and it matters most where computation is scarce: on a processor four times slower the
 iterative planner began to fail landings and this one did not. Future work is to extend the guarantee to a varying
-center-of-percussion offset and to slew rates, to bound the loss of feasible landings, to formalize the proof, to have the
+center-of-percussion offset and to slew rates, to tighten the bound on the loss of feasible landings, to formalize the proof, to have the
 results reproduced independently, and to fly it.
 
 \section*{Acknowledgments}
@@ -517,5 +559,6 @@ Conference on Certified Programs and Proofs}, ACM, New York, 2020, pp.~367--381.
 Powered Descent,'' software and data repository, 2026. \url{https://github.com/Propulsive-Landers-GT/lossless-navigation-paper}.
 \bibitem{ipopt} W\"achter, A., and Biegler, L. T., ``On the Implementation of an Interior-Point Filter Line-Search Algorithm for
 Large-Scale Nonlinear Programming,'' \emph{Mathematical Programming}, Vol.~106, No.~1, 2006, pp.~25--57. \url{https://doi.org/10.1007/s10107-004-0559-y}.
+\bibitem{lawden1963} Lawden, D. F., \emph{Optimal Trajectories for Space Navigation}, Butterworths, London, 1963.
 \end{thebibliography}
 \end{document}
