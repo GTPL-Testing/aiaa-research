@@ -1,4 +1,5 @@
 problem 19: (P) optimum lower by 5.6e-05; its sampled altitude-floor value min -0.58 m (fcg.py penalises a negative value)
 problem 23: (P) optimum lower by 6.0e-05; its sampled altitude-floor value min -0.18 m (fcg.py penalises a negative value)
 27 problems feasible in both; max relative difference of the fuel bound 6.0e-05; max difference of y(t) 1.7e+00 m
-fcg.py optimum evaluated in (P) as printed: feasible every time, fuel bound differs by at most 4.4e-08 (relative) from what fcg.py reports and exceeds the (P) optimum by at most 6.0e-05, so the two programs have the same optimal value and the y(t) difference is a non-unique optimum
+fcg.py optimum evaluated in (P) as printed: feasible every time, fuel bound differs by at most 4.4e-08 (relative) from what fcg.py reports and exceeds the (P) optimum by at most 6.0e-05 (only where the (P) optimum crosses the altitude floor that fcg.py adds as a soft penalty)
+fcg.py solver statuses: {'optimal': 27, 'infeasible': 3}

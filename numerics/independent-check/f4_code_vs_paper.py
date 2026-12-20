@@ -24,6 +24,7 @@ eps = veh.J_t / (veh.m_wet * veh.L)
 rng = np.random.default_rng(7)
 worst_obj = worst_traj = worst_fix = worst_gap = 0.0
 n = 0
+statuses = []
 for i in range(30):
     S = int(rng.choice([8, 12, 16]))
     F = FCG(veh, cfg, S=S, reg=0.0)
@@ -40,6 +41,7 @@ for i in range(30):
     if i % 2:
         ref.rho[:] = rng.normal(0, 0.1, S); ref.kap[:] = rng.normal(0, 0.3, S); ref.phi[:] = rng.uniform(6, 10, S)
     c1, info = F.solve(r0, v0, m0, R0, w0, tgt, tf, ref=ref, T_lat0=Tlat)
+    statuses.append(info['status'])
     b0 = R0[:, 2]
     bd0 = R0 @ np.array([w0[1], -w0[0], 0.0])
     beta0 = -(R0 @ np.r_[Tlat, 0.0]) / (m0 * eps)
@@ -77,3 +79,4 @@ print(f'{n} problems feasible in both; max relative difference of the fuel bound
 print(f'fcg.py optimum evaluated in (P) as printed: feasible every time, fuel bound differs by at most {worst_fix:.1e} '
       f'(relative) from what fcg.py reports and exceeds the (P) optimum by at most {worst_gap:.1e} '
       f'(only where the (P) optimum crosses the altitude floor that fcg.py adds as a soft penalty)')
+print('fcg.py solver statuses:', {s: statuses.count(s) for s in set(statuses)})
