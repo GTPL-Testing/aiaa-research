@@ -1,0 +1,38 @@
+# ============================================================================
+# World Script 02: Collaborative Navigation Chaining (Constant GNSS Denial on Drones)
+# ============================================================================
+world_script_name: "02_collaborative_constant_gnss_denied"
+description: "R1, R2, R3 are constantly GNSS-denied. Phones P1..P3 track R1, Phones P4..P6 track R2, and R1 & R2 use onboard Pi Camera Module 3 Wide to track R3."
+
+collaborative_vision_enabled: true
+ardupilot_ekf_source_set: 1  # Source Set 1 = ExternalNav from application/
+
+visual_links:
+  - { observer: "p1", target: "r1" }
+  - { observer: "p2", target: "r1" }
+  - { observer: "p3", target: "r1" }
+  - { observer: "p4", target: "r2" }
+  - { observer: "p5", target: "r2" }
+  - { observer: "p6", target: "r2" }
+  - { observer: "r1", target: "r3" }
+  - { observer: "r2", target: "r3" }
+
+gnss_policy:
+  spatial_zones: []
+  agents:
+    p1: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p2: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p3: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p4: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p5: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    p6: { mode: "constant", state: "enabled", noise_std_m: 0.03 }
+    r1: { mode: "constant", state: "denied" }
+    r2: { mode: "constant", state: "denied" }
+    r3: { mode: "constant", state: "denied" }
+
+camera_fault_schedule: []
+
+comms_profile:
+  mean_delay_ms: 5.0
+  jitter_std_ms: 1.0
+  packet_drop_prob: 0.0

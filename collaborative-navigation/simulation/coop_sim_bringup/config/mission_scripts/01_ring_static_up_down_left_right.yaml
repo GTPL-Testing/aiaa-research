@@ -1,0 +1,78 @@
+# ============================================================================
+# Mission Script 01: Circular Smartphone Ring + Drone Up/Down/Left/Right & Land
+# ============================================================================
+mission_name: "01_ring_static_up_down_left_right"
+description: "6 smartphones in a circular ring (r=6.0m, i*2pi/6) pointing inward and pitched up 40 deg. R1, R2, R3 take off, execute up/down/left/right 3D maneuvers while R1 & R2 track R3, and land on target pads."
+
+phone_formation:
+  layout_type: "circular_ring"
+  num_phones: 6
+  center_xy_m: [0.0, 0.0]
+  radius_m: 6.0
+  # Each phone i is placed at angle theta_i = i * 2*pi/n and yawed inward (theta_i + pi)
+  inward_facing: true
+  camera_pitch_up_deg: 40.0
+  ring_translation_keyframes:
+    - { t_s: 0.0, center_xy_m: [0.0, 0.0], radius_m: 6.0 }
+    - { t_s: 15.0, center_xy_m: [0.8, 0.5], radius_m: 5.2 }
+    - { t_s: 30.0, center_xy_m: [-0.6, -0.4], radius_m: 6.4 }
+    - { t_s: 45.0, center_xy_m: [0.0, 0.0], radius_m: 6.0 }
+  # Group assignments for camera aiming yaw refinement
+  assignments:
+    p1: { target: "r1", waypoints: [] }
+    p2: { target: "r1", waypoints: [] }
+    p3: { target: "r1", waypoints: [] }
+    p4: { target: "r2", waypoints: [] }
+    p5: { target: "r2", waypoints: [] }
+    p6: { target: "r2", waypoints: [] }
+
+drones:
+  r1:
+    control_mode: "scripted_sequence"
+    start_pose_xyz_yaw: [-1.8, 1.2, 0.0, 0.0]
+    target_landing_xyz: [-1.2, 1.8, 0.0]
+    landing_pad_radius_m: 0.35
+    actions:
+      - { action: "takeoff", altitude_m: 2.5, duration_s: 6.0 }
+      - { action: "hover", duration_s: 3.0 }
+      - { action: "up", delta_m: 1.0, duration_s: 4.0 }
+      - { action: "down", delta_m: 0.8, duration_s: 4.0 }
+      - { action: "left", delta_m: 1.0, duration_s: 5.0 }
+      - { action: "right", delta_m: 1.0, duration_s: 5.0 }
+      - { action: "move_to", xyz_m: [-1.2, 1.8, 2.5], yaw_deg: -30.0, duration_s: 6.0 }
+      - { action: "hover", duration_s: 3.0 }
+      - { action: "land", duration_s: 8.0 }
+
+  r2:
+    control_mode: "scripted_sequence"
+    start_pose_xyz_yaw: [-1.8, -1.2, 0.0, 0.0]
+    target_landing_xyz: [-1.2, -1.8, 0.0]
+    landing_pad_radius_m: 0.35
+    actions:
+      - { action: "takeoff", altitude_m: 2.5, duration_s: 6.0 }
+      - { action: "hover", duration_s: 3.0 }
+      - { action: "up", delta_m: 0.8, duration_s: 4.0 }
+      - { action: "down", delta_m: 1.0, duration_s: 4.0 }
+      - { action: "right", delta_m: 1.0, duration_s: 5.0 }
+      - { action: "left", delta_m: 1.0, duration_s: 5.0 }
+      - { action: "move_to", xyz_m: [-1.2, -1.8, 2.5], yaw_deg: 30.0, duration_s: 6.0 }
+      - { action: "hover", duration_s: 3.0 }
+      - { action: "land", duration_s: 8.0 }
+
+  r3:
+    control_mode: "scripted_sequence"
+    # R3 flies slightly ahead/between R1 and R2 so both R1 and R2 keep R3 in their 120-deg FOV
+    start_pose_xyz_yaw: [0.5, 0.0, 0.0, 0.0]
+    target_landing_xyz: [1.5, 0.0, 0.0]
+    landing_pad_radius_m: 0.35
+    actions:
+      - { action: "takeoff", altitude_m: 2.2, duration_s: 6.0 }
+      - { action: "hover", duration_s: 3.0 }
+      - { action: "up", delta_m: 1.2, duration_s: 4.0 }
+      - { action: "down", delta_m: 1.0, duration_s: 4.0 }
+      - { action: "left", delta_m: 1.2, duration_s: 5.0 }
+      - { action: "right", delta_m: 2.4, duration_s: 6.0 }
+      - { action: "left", delta_m: 1.2, duration_s: 5.0 }
+      - { action: "move_to", xyz_m: [1.5, 0.0, 2.2], yaw_deg: 0.0, duration_s: 5.0 }
+      - { action: "hover", duration_s: 3.0 }
+      - { action: "land", duration_s: 8.0 }

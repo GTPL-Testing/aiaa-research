@@ -1,0 +1,13 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# ROS 2 / colcon build artifacts
+build/
+install/
+log/
+
+# Simulation trial output logs
+sim_trial_logs/

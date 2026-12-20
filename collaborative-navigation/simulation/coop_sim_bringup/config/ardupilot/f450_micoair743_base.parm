@@ -1,0 +1,62 @@
+# ============================================================================
+# ArduCopter SITL Base Parameters for F450 + MicoAir743 V2 + MTF-02P
+# ============================================================================
+# Frame: Quadrotor X (DJI F450 geometry)
+FRAME_CLASS 1
+FRAME_TYPE 1
+
+# Battery: Zeee 3S 11.1V 5200mAh 80C LiPo
+BATT_MONITOR 4
+BATT_CAPACITY 5200
+SIM_BATT_VOLTAGE 11.4
+
+# MicoAir MTF-02P Downward 6m ToF Rangefinder & Optical Flow
+RNGFND1_TYPE 100
+RNGFND1_MIN_CM 2
+RNGFND1_MAX_CM 600
+RNGFND1_ORIENT 25
+FLOW_TYPE 10
+
+# EKF3 Configuration supporting GNSS-Denied & Cooperative ExternalNav
+EK3_ENABLE 1
+AHRS_EKF_TYPE 3
+
+# Source Set 1 (Default Collaborative Mode): ExternalNav XY from application/, RangeFinder Z
+# (In 01_baseline mode, world_script_runner switches to Source Set 2: OpticalFlow + RangeFinder)
+EK3_SRC1_POSXY 6
+EK3_SRC1_VELXY 6
+EK3_SRC1_POSZ 2
+EK3_SRC1_VELZ 0
+EK3_SRC1_YAW 1
+
+# Source Set 2 (Onboard Baseline Dead-Reckoning): Optical Flow XY + ToF RangeFinder Z
+EK3_SRC2_POSXY 0
+EK3_SRC2_VELXY 5
+EK3_SRC2_POSZ 2
+EK3_SRC2_VELZ 0
+EK3_SRC2_YAW 1
+
+# Source Set 3 (Intermittent GNSS Active Window): HGLRC M100 GPS + Baro/RangeFinder
+EK3_SRC3_POSXY 3
+EK3_SRC3_VELXY 3
+EK3_SRC3_POSZ 2
+EK3_SRC3_VELZ 3
+EK3_SRC3_YAW 1
+
+# External Navigation / Vision Pose uncertainty scaling
+VISO_TYPE 1
+VISO_POS_M_NSE 0.15
+VISO_VEL_M_NSE 0.20
+
+# Inertial & Sensor Noise Profile (MicoAir743 V2 IMU)
+SIM_GYR1_RND 0.0025
+SIM_ACC1_RND 0.035
+SIM_BARO_RND 0.10
+
+# Flight dynamics & safety for smooth trajectory tracking
+WPNAV_SPEED 200
+WPNAV_SPEED_UP 150
+WPNAV_SPEED_DN 100
+WPNAV_ACCEL 150
+LAND_SPEED 40
+ARMING_CHECK 0
