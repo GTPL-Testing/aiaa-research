@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd /Users/aneesh/Documents/GitHub/GTPL/lcvx-5dof-research/numerics
+cd "$(dirname "$0")"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMERICS_WORKERS=2
 : > results/d1.log
 for job in "M1 S5 quick" "MT S5 quick" "M1 S6 quick" "MT S2 quick" "M3w S5 quick" "M1 S2"; do
