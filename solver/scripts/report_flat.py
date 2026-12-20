@@ -193,11 +193,31 @@ def audit():
             pass
 
 
+def bounds():
+    if not os.path.exists(os.path.join(HERE, '..', 'results', 'bounds_cert.json')):
+        return
+    d = R('bounds_cert.json')
+    print('\n### Certified lower bounds (continuous time, any flight)\n')
+    print('| scenario | t_f [s] | moment bound [kg] | certified bound [kg] | 3-DoF ZOH [kg] | B | S | F, one SOCP | '
+          'certified min t_f, planning / physical [s] | min t_f B / F [s] |')
+    print('|---|---|---|---|---|---|---|---|---|---|')
+    gap = lambda c, k: 100 * (c['fuel'][k] / c['planning']['fuel'] - 1)
+    for c in d['cases']:
+        p = c['planning']
+        print(f"| {c['name'][:2]} | {c['tf']:.2f} | {p['fuel_moment']:.4f} | {p['fuel']:.4f} | {c['fuel']['zoh3']:.4f} | "
+              f"{gap(c, 'B'):+.2f} % | {gap(c, 'S'):+.2f} % | {gap(c, 'F1'):+.2f} % | "
+              f"{p['tmin']:.2f} / {c['physical']['tmin']:.2f} | {c['tmin']['B']:.2f} / {c['tmin']['F']:.2f} |")
+    for k in ('B', 'S', 'F1'):
+        g = [gap(c, k) for c in d['cases']]
+        print(f"\n{k} above the certified bound: mean {np.mean(g):+.2f} %, max {np.max(g):+.2f} %.", end='')
+    print()
+
+
 if __name__ == '__main__':
-    which = sys.argv[1:] or ['openloop', 'hop', 'inair', 'hopmc', 'audit']
+    which = sys.argv[1:] or ['openloop', 'bounds', 'hop', 'inair', 'hopmc', 'audit']
     for w in which:
         try:
             {'openloop': openloop, 'hop': hop, 'inair': lambda: mc('inair', 'in-air descents'),
-             'hopmc': lambda: mc('hop', 'pad hops'), 'audit': audit}[w]()
+             'hopmc': lambda: mc('hop', 'pad hops'), 'audit': audit, 'bounds': bounds}[w]()
         except FileNotFoundError as e:
             print(f'[{w}: {e.filename} not found]')

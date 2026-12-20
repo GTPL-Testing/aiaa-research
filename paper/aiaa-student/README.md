@@ -6,7 +6,7 @@ separate ones, not all three:** the combined paper overlaps both of the others a
 | Folder | Title | Pages | What it claims |
 |---|---|---|---|
 | `impossibility/` | Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent | 10 | No convex program of the kind LCvx belongs to can be exact once the thrust direction is tied to a body that turns at a finite rate. Proved, and machine-checked in Lean. |
-| `algorithm/` | A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander | 10 | A single convex program that returns only flyable trajectories for a gimbaled lander, with its proof and a benchmark against successive convexification. |
+| `algorithm/` | A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander | 11 | A single convex program that returns only flyable trajectories for a gimbaled lander, with its proof and a benchmark against successive convexification. |
 | `combined/` | Powered-Descent Guidance with Attitude Coupling: An Impossibility Theorem and a Sound Single Convex Program | 11 | Both results in one paper: the impossibility theorem with its proof, then the sound convex program with its proof and the closed-loop benchmark. |
 
 All are short versions of the comprehensive paper `../main.pdf` (50 pages). **Each is standalone:** none cites another
@@ -23,7 +23,7 @@ format they share.
   the nonconvexity theorem in five compact steps, states the distance bound without its proof, summarizes the Lean
   formalization in a paragraph instead of a table, drops the vehicle schematic and the example plan, and reports the
   open-loop results in prose. The convex program, the soundness theorem and its five-step proof are complete.
-- **`impossibility/` and `algorithm/`** have room for more (10 pages each): the proof of the distance bound, the table of
+- **`impossibility/` and `algorithm/`** have room for more (10 and 11 pages): the proof of the distance bound, the table of
   Lean declarations, the certificate table, the example plan, the open-loop table.
 - `combined/main.tex` is generated. Edit `combined/front.tex` and `combined/back.tex` for the impossibility half, the
   results and the conclusion; the model, the program and the soundness proof are taken from `algorithm/main.tex` by
@@ -75,7 +75,7 @@ From the AIAA Regional Student Conference Rules (version dated June 2026) and AI
 
 | Rule | Status here |
 |---|---|
-| At most 11 pages, single column, 8.5 x 11 in, including acknowledgments, references and appendices | 10, 10 and 11 pages |
+| At most 11 pages, single column, 8.5 x 11 in, including acknowledgments, references and appendices | 10, 11 and 11 pages |
 | AIAA Meeting Paper format ("Use the Word Template"); deviations may disqualify | Format reproduced in LaTeX from the published instructions (see "Format" below). **Not built from AIAA's own template file.** |
 | Every author identified in the first-page footnote by status, role (Contributing Student Author or Mentor Author) and AIAA membership | Placeholders in brackets |
 | Undergraduate and Graduate categories: at most two Contributing Student Authors. Team category: three or more, at least half undergraduates. Up to two Mentor Authors, listed after the students. No industry co-authors | Two student placeholders and one mentor placeholder in each paper; edit to your category |
@@ -183,3 +183,18 @@ From `impossibility/`: the unconstrained theorems B and Q beyond one example, th
 results, the torque-limited 6-DOF theorem, the proofs of the distance bound and of the pure-TVC certificates, the
 semidefinite lifts, and the detailed scope discussion. From `algorithm/`: planner B and its tables, the ablations, and
 the per-span form of the soundness theorem (the paper states it for the fixed constants the algorithm ships with).
+
+## December 2026 update
+
+- **Certified fuel lower bound.** `algorithm/` Sec. VIII.B and `combined/` Sec. "Single Plans" now measure F against a
+  lower bound on the fuel of every flight (Eq. 9 of `algorithm/`), not only against S. It is Lagrangian (primer-vector)
+  duality with an affine multiplier plus the throttle range and pointing cone, computed by
+  `solver/gtpl_guidance/fuelbound.py`; F is within 0.73 % of it on all eight scenarios. Numbers and method:
+  `../../solver/RESULTS-FLAT.md` §1. The idea came from the two-moment propellant bound in an OS-GLCvx draft the team
+  reviewed; the bound itself is classical (Lawden 1963), which is what the papers cite.
+- **The combined paper was out of date.** `combined/assemble.py` looked for a section title of `algorithm/main.tex` that the
+  review revision had renamed, so it failed and the committed `combined/main.tex` and `main.pdf` lacked the review fixes
+  (the Freire and Xu comparison, the stated assumptions of the guarantee, the speed explanation). The script is fixed and the
+  combined paper regenerated; it is still 11 pages.
+- `algorithm/` grew from 10 to 11 pages (the last page holds three lines of references).
+

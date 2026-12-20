@@ -155,6 +155,7 @@ landings, and it turns down a thin band of landings that are flyable only by til
 | what it costs | how much |
 |---|---|
 | fuel, at the same time of flight | +0.10 % on average, +0.28 % at worst, against the best 6-DoF plan found by planner B and SCvx |
+| fuel, against the true optimum | at most +0.73 % (mean +0.28 %) above a certified lower bound that holds for every flight at that time of flight (`solver/gtpl_guidance/fuelbound.py`, RESULTS-FLAT §1) |
 | shortest possible flight, in-air descents | 0.04 to 0.22 s longer than the true minimum |
 | shortest possible flight, 4 s pad hops | up to 0.4 s longer |
 

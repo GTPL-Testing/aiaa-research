@@ -9,7 +9,7 @@ lives, how solid its evidence is, and what it still needs. For the results thems
 |---|---|---|---|---|
 | 0 | Comprehensive paper: every result in the repository | `paper/main.pdf` (internal), `paper/main-share.pdf` (shareable) | 50 pages | Written, revision 8. Not peer reviewed. |
 | 1 | Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent | `paper/aiaa-student/impossibility/` | 10 pages, AIAA format | Written as a draft for the authors to take over. Standalone. |
-| 2 | A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander | `paper/aiaa-student/algorithm/` | 10 pages, AIAA format | Written as a draft for the authors to take over. Standalone. |
+| 2 | A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander | `paper/aiaa-student/algorithm/` | 11 pages, AIAA format | Written as a draft for the authors to take over. Standalone. |
 | 1+2 | Powered-Descent Guidance with Attitude Coupling: An Impossibility Theorem and a Sound Single Convex Program | `paper/aiaa-student/combined/` | 11 pages, AIAA format | Written as a draft. Standalone. The single-paper alternative to 1 and 2; do not enter it alongside them. |
 | 3 | The LCvx thrust slack inside 6-DOF successive convexification | `scvx-thrust-relaxation/` (results and Lean proof); Section 4.7 of paper 0 | Not written as a paper | Candidate. The work is complete enough to write up. |
 
@@ -45,8 +45,9 @@ certificates and the software.
 - **What is new and what is not.** Flatness, splines and a single SOCP with continuous-time guarantees exist for
   quadcopters (Freire and Xu, 2023). New here are the convex restrictions for the gimbal-angle limit and for throttle
   limits with depleting mass on a vehicle that turns itself by deflecting its thrust, and their proof.
-- **Evidence.** Proved on paper (`math/10-landing-proof.md`), tested numerically (27 tests, replays, a 600-solve stress
-  test), benchmarked in simulation against successive convexification.
+- **Evidence.** Proved on paper (`math/10-landing-proof.md`), tested numerically (33 tests, replays, a 600-solve stress
+  test), benchmarked in simulation against successive convexification, and, since 2026-12-20, measured against a certified
+  continuous-time fuel lower bound that holds for every flight (within 0.73 %, `solver/RESULTS-FLAT.md` §1).
 - **Honest limits, stated in the paper.** The soundness theorem has had no independent reader and is machine-checked
   only in its first step. Slew-rate limits are checked per plan, not guaranteed. Nothing has run on hardware. It is
   worse than successive convexification on hop fuel and on minimum flight time.

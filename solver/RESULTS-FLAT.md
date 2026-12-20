@@ -96,6 +96,48 @@ follows flight time.
 | S7 | 6.95 | 6.99 | +0.04 | 3.1646 | 3.1835 | +0.60 % |
 | S8 | 7.96 | 8.08 | +0.11 | 3.5676 | 3.6174 | +1.40 % |
 
+### Certified lower bounds (added 2026-12-20)
+
+The "lower bound" column above is the 3-DoF relaxation solved with piecewise-constant thrust on 35 intervals. Claim N7
+covers it in continuous time only; the discretized number is not guaranteed to be below the continuous optimum. The
+certificate in `gtpl_guidance/fuelbound.py` closes that gap. It is Lagrangian (primer-vector) duality with an affine
+multiplier lam(t) = l0 + l1 t: integration by parts fixes int lam.(T/m) dt by the boundary data, the pointwise minimum of
+||T/m|| - lam.(T/m) over the throttle range and the thrust-pointing cone (tilt limit plus the largest gimbal deflection)
+has a closed form, and a one-sided Riemann sum bounds the integral, so the result has no quadrature or discretization
+error. Attitude, rates and path constraints are dropped, so the bound holds for every flight of the full 6-DoF model
+under any guidance. With the throttle range and cone dropped and ||lam|| <= 1 it reduces to the closed-form two-moment
+bound ||B||/t_f + ||D - B/t_f|| (the "moment bound" column; it is the primer-vector bound of Lawden and appears as the
+benchmark bound in the LCvx/OS-GLCvx note the team reviewed in December 2026). The same multipliers used as Farkas
+certificates prove that no flight of a given duration exists; checked on a 0.01 s grid from 2 s up to the value shown.
+
+| scenario | t_f [s] | moment bound [kg] | certified bound [kg] | 3-DoF ZOH [kg] | B | S | F, one SOCP | certified min t_f, planning / physical [s] | min t_f B / F [s] |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 | 8.87 | 3.8455 | 3.8455 | 3.8455 | +0.00 % | +0.00 % | +0.00 % | 7.93 / 6.81 | 8.37 / 8.41 |
+| S2 | 8.89 | 3.8601 | 3.8736 | 3.8741 | +0.45 % | +0.44 % | +0.73 % | 7.99 / 6.86 | 8.39 / 8.61 |
+| S3 | 7.71 | 3.5312 | 3.5313 | 3.5313 | +0.04 % | +0.01 % | +0.01 % | 6.99 / 5.95 | 7.21 / 7.27 |
+| S4 | 8.77 | 3.8944 | 3.8996 | 3.8998 | +0.19 % | +0.20 % | +0.25 % | 8.00 / 6.86 | 8.27 / 8.41 |
+| S5 | 8.02 | 3.7098 | 3.7198 | 3.7200 | +0.37 % | +0.36 % | +0.57 % | 7.27 / 6.18 | 7.52 / 7.65 |
+| S6 | 8.61 | 3.9993 | 4.0080 | 4.0083 | +0.26 % | +0.25 % | +0.44 % | 7.90 / 6.74 | 8.11 / 8.29 |
+| S7 | 7.45 | 3.3764 | 3.3764 | 3.3764 | +0.02 % | +0.02 % | +0.03 % | 6.71 / 5.71 | 6.95 / 6.99 |
+| S8 | 8.46 | 3.7641 | 3.7675 | 3.7676 | +0.13 % | +0.13 % | +0.22 % | 7.65 / 6.56 | 7.96 / 8.08 |
+
+B above the certified bound: mean +0.18 %, max +0.45 %.
+S above the certified bound: mean +0.18 %, max +0.44 %.
+F1 above the certified bound: mean +0.28 %, max +0.73 %.
+
+What this adds:
+
+- **The planners' fuel is now measured against the true optimum, not against each other.** At these final times no flight
+  by any planner can use less than the certified bound, and F is at most 0.73 % above it (mean 0.28 %). B and S are at most
+  0.45 % above it.
+- **The 3-DoF ZOH number was right.** It agrees with the certified bound to 0.015 %, so the earlier "lower bound" column
+  can be read as a lower bound for these cases.
+- **Minimum flight time.** Under the planning limits no flight is shorter than 6.7 to 8.0 s on these scenarios. F's
+  minimum t_f is 0.27 to 0.62 s above that bound and B's 0.21 to 0.44 s. The bound ignores the attitude dynamics, so
+  part of that gap is the time any real flight needs to rotate; it is an upper limit on F's loss, not a measurement of it.
+- **Cost.** Each fuel bound takes 0.1 to 0.3 s (six-parameter search, then one rigorous evaluation). Script:
+  `scripts/certify_bounds.py` -> `results/bounds_cert.json`; tests: `tests/test_fuelbound.py`.
+
 ## 2. Exactness: open-loop replay
 
 The plan's throttle and gimbal commands are fed, with no feedback, to the full quaternion rigid body with depleting
