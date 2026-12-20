@@ -23,8 +23,9 @@ where T_a is the axial part and T_⊥ the part the gimbal deflects sideways. Rol
     (M2)  J_t ω̇ = (−L b) × T
     (M3)  ṁ = −α ‖T‖
 
-**Assumption CoP.** ε := J_t/(m L) is constant along the flight. (For our vehicle ε = 1.35 m within 1 % over a
-descent; §10.)
+**Assumption CoP.** ε := J_t/(m L) is constant along the flight. (For our vehicle ε = 1.35 m. From the sim-plant mass
+table it varies by about 1 % over a burn of 4 kg from full, which covers a 50 m hop (about 3 kg), 2.2 % down to 70 kg and
+4.0 % over the whole propellant load; §10.)
 
 Actuator limits: T_min ≤ ‖T‖ ≤ T_max, gimbal angle δ with tan δ = ‖T_⊥‖/T_a at most δ_max, tilt of b from vertical at
 most θ_max < 90°.
@@ -141,7 +142,7 @@ problems (`solver/RESULTS-FLAT.md` §2).
 
 ## 6. Lemma 3: boundary conditions
 
-> **Lemma 3.** If y satisfies (BC1)–(BC5), (R1) and (R2) at t = 0 and t = t_f, and b₀ is within θ_max of vertical, then
+> **Lemma 3.** If y satisfies (BC1)–(BC5) and (R2) at t = 0 and t = t_f, and b₀ has a positive vertical component, then
 > b(0) = b₀, ḃ(0) = ḃ₀, P b″(0) = β₀, r(0) = r₀, r′(0) = v₀, and conclusions 1 and 2 of Theorem F hold.
 
 *Proof.* A Bezier end point is the curve's value, so (R2) gives u_z(0) ≥ L_b > 0. (BC2) says u(0) is a multiple f₀ of
@@ -149,6 +150,8 @@ b₀; its z-component is positive and b₀ has positive z-component, so f₀ > 0
 (BC3) is P₀ u′(0) = f₀ ḃ₀, so ḃ(0) = P₀ u′(0)/f₀ = ḃ₀, and f′(0) = f₀′.
 (BC4) is P₀ u″(0) = f₀ β₀ + 2 f₀′ ḃ₀, so P b″(0) = (P₀ u″(0) − 2 f₀′ ḃ₀)/f₀ = β₀, hence T_⊥(0) = −m₀ ε β₀.
 (BC1) then gives r(0) = y(0) − ε b₀ = r₀ and r′(0) = y′(0) − ε ḃ₀ = v₀.
+The proof uses ḃ₀ ⊥ b₀ and β₀ ⊥ b₀. These are not extra assumptions: the b₀ components of (BC3) and (BC4) read
+0 = f₀ b₀·ḃ₀ and 0 = f₀ b₀·β₀ + 2 f₀′ b₀·ḃ₀, so both are infeasible otherwise. (R1) is not used.
 At t_f: u_xy = 0 and u_z ≥ L_b > 0 give b = e₃, so P projects onto the horizontal plane. u′_xy = 0 gives ḃ = 0, and
 then u″_xy = 0 gives P b″ = 0, so T_⊥ = 0. Finally r = y − ε e₃ = r_T and r′ = y′ − ε ḃ = 0. ∎
 
@@ -216,7 +219,10 @@ applies at every instant, with q ≥ ‖x‖²/p from (R3) and G as in (R4):
 Upper bracket: z(t) ≤ z(t_s) = z₀ − α∫₀^{t_s} τ ≤ z₀ − α∫₀^{t_s} u_z = z_up,s, because ∫₀^{t_s} u_z = y′_z(t_s) − y′_z(0) + g t_s.
 Lower bracket: z(t) ≥ z(t_{s+1}) = z₀ − α∫₀^{t_{s+1}} τ ≥ z₀ − α∫₀^{t_{s+1}} σ(t) dt = z_lo,s, because ∫_span Σⱼ Bⱼ σⱼ = (h/4) Σⱼ σⱼ.
 Lower throttle: e^(−z) is decreasing and convex, and z_lo,s ∈ [z_min,s, z_max,s] by (R7), so
-1/m(t) = e^(−z(t)) ≤ e^(−z_lo,s) ≤ c_s(z_lo,s). By Lemma 5 applied to the linear row of (R7),
+1/m(t) = e^(−z(t)) ≤ e^(−z_lo,s) ≤ c_s(z_lo,s). Lemma 5 needs sets with constant parameters, and z_lo,s and z_up,s
+are affine in the decision variables (z_lo,s involves the σⱼ of the same span). So fix the feasible point first: then
+z_lo,s and z_up,s are numbers, and the two rows of (R7) are half-planes in (p, σ) with constant parameters on the span.
+By Lemma 5 applied to the linear row of (R7),
 p(t) ≥ T_min c_s(z_lo,s) ≥ T_min/m(t), so ‖T‖ = m τ ≥ m p ≥ T_min.
 Upper throttle: 1/m(t) = e^(−z(t)) ≥ e^(−z_up,s) ≥ τ_s(z_up,s), a tangent lying below a convex function. So
 σ(t) ≤ T_max τ_s(z_up,s) ≤ T_max/m(t), and ‖T‖ = m τ ≤ m σ ≤ T_max.
@@ -258,4 +264,7 @@ minimum final time for in-air descents, up to 0.4 s on 4 s pad hops (`solver/RES
 | Assumption CoP for the real vehicle | modelling assumption. Sim-plant table: ε = 1.352 m (wet), 1.340 m (75 kg), 1.321 m (70.4 kg). To be confirmed from measured mass properties |
 | Rigid, lag-free gimbal; zero roll rate; no aerodynamics; exact state knowledge | outside the model; handled by the tracking loop and replanning, tested by Monte Carlo only |
 | Machine checking | Lemma 1 is in Lean (constant mass). Lemmas 2 to 6 and Theorem F are proved here on paper and tested numerically, not formalised |
-| Optimality | none claimed. The fuel is an upper bound; the gap to the 6-DoF optimum is measured, not bounded |
+| Optimality | none claimed. The fuel is an upper bound. Since 2026-12-20 the gap is bounded per plan from below by a certified continuous-time fuel bound (`solver/gtpl_guidance/fuelbound.py`): at most 0.73 % on the eight in-air scenarios |
+| Exact versus numerical feasibility | Theorem F is stated for exact feasibility. A numerical solution violates the rows of (P) by up to the solver tolerance (about 1e-6 here; Clarabel can return `optimal_inaccurate`, which `FCG.solve` accepts), and the margin between planning and physical limits (440 N against 400 N, 10° against 15°) absorbs it; each plan is also checked by `flatcert.check_limits` before it is flown (independent check, `numerics/independent-check/THEOREM-F.md` point 1) |
+| Which program | the shipped defaults. `FCG(..., centre_gimbal_at_td=False)` drops u″_xy(t_f) = 0 and `solve(..., soft_terminal=True)` turns the final position into a penalty; with either, conclusion 2 does not hold as stated |
+| Jet damping | not in (M2). With a mass flow near 0.4 kg/s and the nozzle exit 0.6 to 0.8 m from the CG it is below 0.3 kg m²/s times the rate, against J_t ≈ 60 kg m², so negligible, but outside the model |

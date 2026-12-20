@@ -142,8 +142,10 @@ Checked numerically as well:
 
 **Not covered by the theorem:** gimbal slew rate and throttle slew rate (checked on every plan; a plan that fails is
 not flown), the altitude floor and glide slope between sample points, and everything outside the model: actuator lag,
-wind, sensor error, and the assumption that ε stays constant as propellant burns (1 % variation over a descent in the
-simulator's mass table; to be confirmed on the real vehicle).
+wind, sensor error, and the assumption that ε stays constant as propellant burns (in the simulator's mass table it varies by about 1 % over
+the 3 to 4 kg a 50 m hop burns, 2.2 % down to 70 kg and 4 % over the full load; to be confirmed on the real vehicle).
+The theorem is for exactly feasible points; solver tolerance (about 1e-6) is absorbed by the planning margins and every
+plan is checked by `flatcert.check_limits` before it is flown.
 
 ## 5. What it gives up
 
