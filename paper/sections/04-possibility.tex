@@ -142,7 +142,7 @@ tuples} $(U^j,U_1^j,U_2^j)$, linear in the spline coefficients, with
 The data are $r_0$, $v_0$, the current body axis $b_0$, its rate $\dot b_0$, the transverse angular acceleration $\beta_0$ that the
 gimbal's current deflection produces, and $m_0$. On each span fix four numbers $\eta,\kappa\in\R$, $\phi>0$, $\ell_b>0$ (the
 \emph{references}; any values are allowed). With $p=\ip U\ez$, $f_0=\ip{b_0}{u(0)}$ and auxiliary scalars $e_1,q,k,g_2,s_f,\sigma$ per tuple, the
-program is
+program, which we call CoP-SOCP, is
 \begin{equation}\label{eq:PF}
 \begin{aligned}
 \min\ & \tfrac h4\textstyle\sum\sigma\\
@@ -162,7 +162,7 @@ interval $[z^{\min}_s,z^{\max}_s]$ and $\tau_s$ is a tangent of $e^{-z}$. Every 
 the boundary rows are linear because $f_0$ and $\ip{b_0}{\dot u(0)}$ are linear in the coefficients. $(r_0,v_0)$ enter affinely, exactly as
 in LCvx.
 
-\begin{theorem}[Theorem F: soundness {\pnote{math/10-landing-proof.md}}]\label{thm:F}
+\begin{theorem}[Theorem CoP: soundness of CoP-SOCP {\pnote{math/10-landing-proof.md}}]\label{thm:F}
 % CLAIMS: F-SOUND (SYNTHESIS row; PROVED on paper, numerically tested; not refereed; not formalized beyond lem:cop) | Lean: TVC.cop_identity (Lemma 1 only)
 Under \cref{ass:cop}, let $y$ be feasible for \eqref{eq:PF}, with $\angle(b_0,\ez)\le\vartheta_{\max}$. Then model PT, started from
 $(r_0,v_0,b_0,\dot b_0,m_0)$ and driven by the thrust $T=T_ab+T_\perp$ of \eqref{eq:flatmap}, has the unique solution $r=y-\varepsilon b$ with
