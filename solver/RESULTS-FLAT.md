@@ -423,3 +423,56 @@ Worse:
 Not tested: flight hardware timing; the club's Rust simulator and real MPC; actuator lag; state-estimation error;
 a vehicle whose centre of percussion moves by more than the 1 % of the simulator's mass table; SCvx variants (PTR,
 free final time) or retuned SCvx parameters; SCvx or B with a faster solver implementation.
+
+## 10. Guarantee over the whole descent envelope of a 50 m hop (added 2026-12-20)
+
+Sections 1 to 9 test chosen cases. This section proves a statement for every state in a region, with no sampling.
+
+**Envelope.** The hand-over to landing guidance during the descent of a 50 m hop: CG 40 to 60 m above the pad and
+0 to 20 m from it horizontally, horizontal velocity up to 3 m/s in each axis, vertical velocity 0 to −6 m/s, upright
+and not rotating, gimbal centred, mass 80 kg or 77 kg, planning limits. By the symmetry of the problem about the
+vertical through the pad, the offset is taken along +x and the cross velocity as non-negative. Split into 64 boxes per
+mass (5 m by 5 m by 3 m/s by 3 m/s by 3 m/s).
+
+**Method** (`scripts/certify_envelope.py`, `results/envelope_cert.json`).
+
+- *Planner side.* For a fixed final time, the set of initial positions and velocities at which program F is feasible
+  is convex (Proposition 1 of the algorithm paper: the state enters the program only through linear equalities). So if F
+  is feasible at all 32 corners of a box at one final time t_hi, it is feasible at every state inside, and by Theorem F
+  every such plan is flyable. Corners count only if Clarabel reports `optimal` (not `optimal_inaccurate`) with zero
+  state-constraint slack. t_hi is the first multiple of 0.05 s that works for all corners.
+- *Lower side.* The infeasibility margin of one multiplier is affine in the initial state, so one multiplier that
+  certifies every corner certifies the whole box: no flight of duration t_lo leaves the box and lands, under the
+  planning throttle and pointing limits and the rotation time of the rigid body (angular acceleration at most
+  T_max sin(deflection)/(eps m_dry) = 2.95 rad/s^2, from rest). Because the vehicle can hover at any admissible mass,
+  a flight that lands earlier could hover and land at t_lo, so no flight is shorter than t_lo either.
+
+**Result.** All 128 boxes are certified.
+
+| mass | F lands within (every state) | no flight shorter than | margin t_hi − t_lo per box, min / median / max |
+|---|---|---|---|
+| 80 kg | 7.55 to 9.70 s | 6.40 to 7.91 s | 1.09 / 1.43 / 2.14 s |
+| 77 kg | 7.10 to 9.30 s | 5.92 to 7.39 s | 1.14 / 1.46 / 2.35 s |
+
+The margin grows with horizontal offset (1.1 to 1.5 s on the pad axis, up to 2.1 to 2.4 s at 15 to 20 m with 3 m/s
+outward velocity). It took 105 CPU-minutes and 17 715 SOCPs.
+
+**What it proves.** From every hand-over state in the envelope, at both masses, planner F returns a plan, the plan is
+flyable within the planning limits at every instant (Theorem F, to solver tolerance), and its flight time is within the
+box's margin of the shortest landing any guidance could achieve. So, within the model, landing guidance has a
+flyable plan from every state in the envelope.
+
+**What it does not prove, and why.**
+
+- *A small margin.* The margin is an upper limit on F's loss, not its size. It has three parts: the spread of the true
+  minimum time across a box (smaller boxes shrink it), the looseness of the lower bound, and F's own loss. On single
+  states the bound sits 0.3 to 1.0 s below F's minimum time, while the best 6-DoF plan found by planners B and S is only
+  0.04 to 0.22 s faster than F (section 1). Most of the margin is therefore the bound: a convex certificate cannot see
+  that the thrust direction is tied to a body that must turn, which is the same coupling that makes exact lossless
+  convexification impossible.
+- *Masses between 77 and 80 kg, initial tilt, body rate or gimbal deflection.* Each enters the program nonlinearly, so
+  the corner argument does not cover them; they need their own grid points.
+- *Pad hops.* The short hops of sections 3 and 4 (launched at 5 to 6 m/s from the pad toward a point up to 4 m away,
+  about 4 s) are where the landable set is proved nonconvex by a visible amount; F is infeasible at 5 of 9 reachable
+  targets there. That case is not part of a 50 m hop's descent.
+

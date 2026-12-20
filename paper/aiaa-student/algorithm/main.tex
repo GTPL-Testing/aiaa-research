@@ -403,6 +403,24 @@ Open-loop replay error, plant mass table, median, m & 0.45 & 0.03 \\\bottomrule
 \end{tabular}
 \end{table}
 
+\subsection{A Guarantee over the Descent Envelope}
+The comparisons above concern chosen cases. Proposition~\ref{prop:inc} and Eq.~\eqref{eq:lb} also give statements for every
+state of a region. For fixed $t_f$ the initial positions and velocities at which F is feasible form a convex set, so if F is
+feasible at every vertex of a box of initial states, it is feasible, and by Theorem~\ref{thm:sound} flyable, from every state in
+the box. In the other direction the infeasibility margin of a fixed multiplier is affine in the initial state, so one multiplier
+that certifies every vertex certifies the box, and because the vehicle can hover at every admissible mass a flight that landed
+sooner could hover until $t_f$, so no shorter flight exists either. The bound here adds the rotation time of the body, which
+starts and ends at rest with angular acceleration at most 2.95~rad/s$^2$ (maximum thrust at the largest gimbal deflection on
+the dry vehicle). We applied this to the
+hand-over to landing guidance in the descent of a 50-m hop: 40 to 60~m above the pad, up to 20~m from it, horizontal velocity up
+to 3~m/s per axis, descent rate up to 6~m/s, upright and not rotating, at 80 and 77~kg, in 128 boxes of 5~m and 3~m/s. Every box
+was certified, with Clarabel required to report an optimal solution with zero state-constraint slack at each vertex. From every
+state in this envelope F returns a flyable plan, of at most 9.7~s, and its flight time exceeds the shortest possible landing by
+at most 1.1 to 2.4~s depending on the box (median 1.4~s). Most of that margin is the bound, not F: on single states the bound
+lies 0.3 to 1.0~s below F, while the best plans of the iterative planners are only 0.04 to 0.22~s faster than F, because a convex
+certificate cannot see that the thrust is tied to a body that must turn. Masses between the two values, initial tilt, rate,
+and gimbal deflection enter the program nonlinearly and are not covered by the vertex argument.
+
 \subsection{Exactness, Model Error, and Soundness}
 To test Step~1 of the proof, the throttle and gimbal commands of F were applied without feedback to the quaternion rigid body
 with depleting mass and constant $\varepsilon$, integrated to a relative tolerance of $10^{-13}$. In 16 replays, half of them
@@ -485,7 +503,7 @@ value is its speed and its lack of tuning. It has no initial guess, trust region
 to replan at the rate of the control system. That speed is what produced the order-of-magnitude gain in touchdown accuracy over successive
 convexification in our simulations, and it matters most where computation is scarce: on a processor four times slower the
 iterative planner began to fail landings and this one did not. Future work is to extend the guarantee to a varying
-center-of-percussion offset and to slew rates, to bound the loss of feasible landings, to formalize the proof, to have the
+center-of-percussion offset and to slew rates, to tighten the bound on the loss of feasible landings, to formalize the proof, to have the
 results reproduced independently, and to fly it.
 
 \section*{Acknowledgments}
