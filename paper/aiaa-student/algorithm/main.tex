@@ -366,6 +366,26 @@ nearly the same for any planner, because the boundary conditions fix the total i
 difference is the work: one SOCP against 25 to 35. Program~\eqref{eq:prog} needs a slightly longer flight at the limit, which
 is the incompleteness of Proposition~\ref{prop:inc}.
 
+Comparing against S shows only that F is close to another local method. To measure the distance to the true optimum, the fuel of
+every flight is bounded from below. The center of mass obeys $\dot v=T/m-g_0\ez$, and the rocket equation gives
+$\int_0^{t_f}\norm{T}/m\,dt=\alpha^{-1}\ln(m_0/m(t_f))$, so a lower bound on that integral is a lower bound on the fuel. For an affine
+multiplier $\lambda(t)=\lambda_0+\lambda_1t$ with $\lambda_0,\lambda_1\in\mathbb{R}^3$, integration by parts makes
+$\Phi(\lambda)=\int_0^{t_f}\lambda^{\mathsf T}T/m\,dt$ a function of the boundary positions and velocities alone, and
+\begin{equation}\label{eq:lb}
+\int_0^{t_f}\frac{\norm{T}}{m}\,dt\;\ge\;\Phi(\lambda)+\int_0^{t_f}\min_{w\in\mathcal{W}(t)}\bigl(\norm{w}-\lambda(t)^{\mathsf T}w\bigr)\,dt ,
+\end{equation}
+where $\mathcal{W}(t)$ holds the thrust accelerations allowed by the throttle range, at the mass bounds $m_0-\alpha\Tmax t\le m\le m_0$,
+within a cone about $\ez$ whose half-angle is the tilt limit plus the largest gimbal deflection. The inner minimum has a closed form,
+every $\lambda$ gives a valid bound, and the outer integral is bounded by a one-sided Riemann sum, so the bound has no
+discretization error. Because attitude, rates, and path constraints are dropped, it holds for every flight of the full model,
+whatever its guidance. With $\norm{\lambda(t)}\le1$ and without the throttle and cone it reduces to the classical primer-vector
+bound $\norm{B}/t_f+\norm{D-B/t_f}$, where $D=\int_0^{t_f}T/m\,dt$ and $B=\int_0^{t_f}(t_f-t)T/m\,dt$ are fixed by the boundary
+data \cite{lawden1963}. Maximizing Eq.~\eqref{eq:lb} over the six entries of $\lambda_0,\lambda_1$ takes under 0.3~s. On the
+eight scenarios F is within 0.73\% of this bound (0.28\% on average) and S within 0.44\%, so no flight, by any planner, saves
+more than 0.73\% over F at these final times. The same multipliers, used as Farkas certificates of infeasibility, show that no
+flight within the planning limits is shorter than 6.7 to 8.0~s on these scenarios; the minimum final time of F exceeds that bound
+by 0.27 to 0.62~s and that of the iterative planner by 0.21 to 0.44~s.
+
 \begin{table}[t]\centering
 \caption{Single plans on eight in-air scenarios}\label{tab:open}
 \small
@@ -374,6 +394,7 @@ is the incompleteness of Proposition~\ref{prop:inc}.
 Convex programs per plan & 25 to 35 & 1 \\
 Solver time per plan, median, s & 1.30 & 0.046 \\
 Fuel at equal final time, relative to S & reference & $+0.10\%$ mean, $+0.28\%$ maximum \\
+Fuel above the lower bound of Eq.~\eqref{eq:lb}, maximum & $0.44\%$ & $0.73\%$ \\
 Minimum feasible final time, s & reference\textsuperscript{a} & $+0.04$ to $+0.22$ \\
 Open-loop replay error, planner's own model & 2 nm to 10 $\mu$m & at most 23 nm \\
 Open-loop replay error, plant mass table, median, m & 0.45 & 0.03 \\\bottomrule
@@ -517,5 +538,6 @@ Conference on Certified Programs and Proofs}, ACM, New York, 2020, pp.~367--381.
 Powered Descent,'' software and data repository, 2026. \url{https://github.com/Propulsive-Landers-GT/lossless-navigation-paper}.
 \bibitem{ipopt} W\"achter, A., and Biegler, L. T., ``On the Implementation of an Interior-Point Filter Line-Search Algorithm for
 Large-Scale Nonlinear Programming,'' \emph{Mathematical Programming}, Vol.~106, No.~1, 2006, pp.~25--57. \url{https://doi.org/10.1007/s10107-004-0559-y}.
+\bibitem{lawden1963} Lawden, D. F., \emph{Optimal Trajectories for Space Navigation}, Butterworths, London, 1963.
 \end{thebibliography}
 \end{document}

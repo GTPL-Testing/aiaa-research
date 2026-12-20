@@ -38,14 +38,16 @@ treats the thrust direction as a free control. This paper settles what a single 
 direction is tied to a body that turns at a finite rate. First, exactness is impossible. A convex program that receives the
 initial position and velocity through affine constraints and is feasible exactly when a landing exists forces the set of
 landable initial states to be convex, and we prove that it is not, for any final time, under altitude and glide-slope
-constraints: a maneuver that dives to one side and then brakes can land, as can its mirror image, but nothing lands from the
+constraints, for a model with a rate-limited body axis: a maneuver that dives to one side and then brakes can land, as can its mirror image, but nothing lands from the
 average of their initial states. The proof is checked by the Lean~4 proof assistant. Second, soundness is attainable. The
 center of percussion of a gimbaled lander is not accelerated by the lateral force of the gimbal, so its path determines the
 attitude, gimbal angle, and throttle algebraically. Planning that path as a spline, with the actuator limits imposed as
-convex restrictions, gives one second-order cone program, and we prove that each of its feasible points is a trajectory of
-the rigid body within its limits at every instant. In closed-loop simulation of an 80-kg lander with computation time
-counted, it replans ten times per second and lands within 1.1~cm in all 40 in-air descents, against 18.3~cm for
-six-degree-of-freedom successive convexification.
+convex restrictions, gives one second-order cone program. For a rigid-body model with a constant center-of-percussion
+offset, we prove that each of its feasible points is a trajectory that meets the throttle, gimbal-angle, and tilt limits at
+every instant; slew rates are checked on each plan, outside the guarantee. In closed-loop simulation of an 80-kg lander with
+computation time counted, it replans ten times per second and lands within 1.1~cm in all 40 in-air descents, against
+18.3~cm for six-degree-of-freedom successive convexification. The accuracy is a direct benefit of the low computational
+cost, about 40~ms per plan instead of about 1~s, and the benefit grows on slower hardware.
 \end{aiaaabstract}
 
 \section{Nomenclature}
@@ -89,8 +91,12 @@ rigid body is differentially flat \cite{fliess1995}; the same point is the flat 
 aircraft \cite{martin1996}. Planning in flat outputs is standard for multirotors \cite{mellinger2011} and has been proposed
 for planetary landing \cite{desiderio2013}, constraints imposed on spline control points are known to hold between grid
 points \cite{vanloock2015}, and B-splines have been used inside sequential convex programming for powered descent
-\cite{wang2026}. We did not find these ingredients combined into a single SOCP that is proved to return only flyable
-trajectories of a gimbaled body. The Lean sources, the certificates, and the software behind every number are public
+\cite{wang2026}. Closest to this work, Freire and Xu \cite{freire2023} plan quadcopter trajectories in flat outputs with
+B-splines as a single SOCP whose thrust, tilt, and body-rate limits hold in continuous time; we use their device for the
+lower thrust bound and a variant of their rate bound. Flatness, splines, and a single SOCP are therefore not new. What is new on the positive
+side is the treatment of a vehicle that produces its torque by deflecting its thrust: convex restrictions for the
+gimbal-angle limit, which constrains the fourth derivative of the flat output, and for throttle limits with depleting mass,
+with a proof that they hold at every instant. The Lean sources, the certificates, and the software behind every number are public
 \cite{repo}.
 
 \section{Problem Statement}\label{sec:problem}
@@ -296,7 +302,9 @@ that the point $y=r+\varepsilon b$, the center of percussion, obeys
 provided $\varepsilon$ is constant. The lateral thrust does not appear. Seen from $y$, the gimbaled vehicle is a point mass
 whose thrust is locked to the body axis. We assume throughout that $\varepsilon$ is constant along the flight. For constant mass
 this holds exactly; with depleting mass it requires $J_t$ to scale with $mL$. The mass-property table of the vehicle's
-simulator gives $\varepsilon=1.352$, 1.340, and 1.321~m at 79.9, 75, and 70.4~kg, so the assumption holds to 1\% over a descent.
+simulator gives $\varepsilon=1.352$, 1.340, and 1.321~m at 79.9, 75, and 70.4~kg, so the assumption is in error by about 1\% over a descent.
+The guarantee of Sec.~\ref{sec:proof} is exact for the model with constant $\varepsilon$ and does not extend to that variation;
+its effect is measured in Sec.~\ref{sec:results} and is left to feedback.
 
 
 \subsection{Status of the Impossibility for This Vehicle}
@@ -479,7 +487,11 @@ and the tilt at most 5~deg.
 \subsection{Single Plans: Cost, Exactness, and Soundness}
 On eight in-air scenarios at equal final time, F uses 0.10\% more fuel than S on average and 0.28\% at most, with one SOCP
 and a median solver time of 0.046~s against 25 to 35 SOCPs and 1.30~s. Its minimum feasible final time is 0.04 to 0.22~s
-longer, and up to 0.41~s longer on 4-s hops; this is the incompleteness of Proposition~\ref{prop:inc}. To test Step~1 of the
+longer, and up to 0.41~s longer on 4-s hops; this is the incompleteness of Proposition~\ref{prop:inc}. A lower bound on the fuel of every flight, valid in continuous time and for any guidance, follows from an affine multiplier
+$\lambda(t)$: integration by parts fixes $\int_0^{t_f}\lambda^{\mathsf T}T/m\,dt$ by the boundary data, and
+$\int_0^{t_f}\norm{T}/m\,dt\ge\int_0^{t_f}\lambda^{\mathsf T}T/m\,dt+\int_0^{t_f}\min_w(\norm{w}-\lambda^{\mathsf T}w)\,dt$, the minimum
+taken over the thrust accelerations the throttle range and pointing cone allow. This is the primer-vector bound \cite{lawden1963}
+with the actuator limits added. F is within 0.73\% of it on all eight scenarios, so at these final times no planner can save more than that. To test Step~1 of the
 proof, the throttle and gimbal commands of F were applied without feedback to the quaternion rigid body with depleting mass
 and constant $\varepsilon$, integrated to a relative tolerance of $10^{-13}$: in 16 replays the vehicle came to rest within
 23~nm of the target, which is integration error. To test Theorem~\ref{thm:sound}, 300 random problems were each solved with
@@ -495,10 +507,12 @@ state at time $t$ becomes active at $t$ plus its solver time, and each planner r
 0.5~s and F every 0.1~s. Table~\ref{tab:closed} and Fig.~\ref{fig:td} give the results. Both planners land every case. F is more accurate
 laterally by more than an order of magnitude, touches down more slowly, and moves the gimbal a third as far. On hops it uses
 5\% more fuel, because it flies them slightly longer. With every solver time multiplied by four, to represent a slower flight
-computer, S fails four of the 30 hops, and F, replanning every 0.2~s, fails none. The source of the advantage should be
-stated carefully: when both planners replan at 1~Hz, plans are applied instantly, and both fly the same final time, the
-lateral accuracy is the same (medians of 3.1~cm in the air and 2.4~cm on hops for each). The accuracy in
-Table~\ref{tab:closed} comes from the replanning rate, which a solver time of 30~ms permits and a solver time of 1~s does not.
+computer, S fails four of the 30 hops, and F, replanning every 0.2~s, fails none. The mechanism is
+the cost of a plan. A plan of F is as good as a plan of S: given the same 1-Hz replanning rate, zero computation delay, and
+the same final time, the two are equally accurate laterally (medians of 3.1~cm in the air and 2.4~cm on hops for each). What
+F adds is that a plan costs 30~ms instead of 1~s, so the vehicle is corrected five to ten times as often from a state that
+is tens of milliseconds old. That is the accuracy in Table~\ref{tab:closed}, it is the relevant comparison for a flight
+computer, where computation is never free, and its margin widens as the processor slows.
 
 \begin{table}[t]\centering
 \caption{Closed-loop results with each plan applied after its solver time (median / 95th percentile / maximum)}\label{tab:closed}
@@ -527,8 +541,9 @@ F is worse than S in fuel on short hops and in minimum flight time. The slew-rat
 Theorem~\ref{thm:sound}; fewer than 1\% of replans failed the check and were not flown. Theorem~\ref{thm:sound} is proved here
 and tested numerically but is not machine-checked, apart from Eq.~\eqref{eq:cop} for constant mass, and it has not had an
 independent reader as Theorem~\ref{thm:Bstar} has. The assumption of constant $\varepsilon$ must be confirmed from measured mass
-properties. Nothing here has been run on flight hardware, with actuator lag, or with state-estimation error, and the SCvx
-baseline was not retuned for speed. On the impossibility side, the proved gap is small for descents that begin in the air, and
+properties, and the guarantee does not extend to a varying $\varepsilon$. Nothing here has been run on flight hardware, with actuator lag, or with state-estimation error, and the SCvx
+baseline was not retuned for speed. The experiments have not been reproduced independently; the software, tests, result
+files, and scripts are public for that purpose \cite{repo}. On the impossibility side, the proved gap is small for descents that begin in the air, and
 for the gimbaled rigid body the result is certified only at four final times under simplifying assumptions.
 
 \section{Conclusion}
@@ -537,10 +552,12 @@ cannot be exact: an exact program would make the set of landable initial states 
 brake, together with its mirror image, shows that the set is not convex at any final time. This is machine-checked. What a
 single convex program can still be is sound. For a lander steered by one gimbaled engine, writing the problem for the center
 of percussion removes the coupling between steering and translation and leaves the actuator limits as the only nonconvex
-part; restricting those limits, instead of relaxing them, yields one second-order cone program whose plans are flyable at
-every instant by proof. It costs a tenth of a percent of fuel and a few tenths of a second of minimum flight time, has no
-initial guess, trust region, or iteration count, and solves fast enough to replan at the rate of the control system, which in
-our simulations mattered more for touchdown accuracy than the last fraction of a percent of optimality. Future work is a
+part; restricting those limits, instead of relaxing them, yields one second-order cone program whose feasible points
+satisfy the model and its throttle, gimbal-angle, and tilt limits at every instant by proof, for a constant
+center-of-percussion offset and without slew-rate limits. It costs a tenth of a percent of fuel and a few tenths of a second
+of minimum flight time, has no initial guess, trust region, or iteration count, and solves fast enough to replan at the rate
+of the control system. That speed is what produced the order-of-magnitude gain in touchdown accuracy in our simulations, and it matters
+most where computation is scarce. Future work is a
 certificate of nonconvexity that accounts for the gimbal-rate limit and depleting mass, an independent check and
 formalization of the soundness proof, slew-rate limits inside the guarantee, and flight.
 
@@ -585,6 +602,9 @@ Theory and Examples,'' \emph{International Journal of Control}, Vol.~61, No.~6, 
 Guaranteed Constraint Satisfaction,'' \emph{2015 American Control Conference}, IEEE, 2015, pp.~4245--4250. \url{https://doi.org/10.1109/ACC.2015.7171996}.
 \bibitem{wang2026} Wang, C., and Chen, Z., ``B-Spline-Based Convex Programming for Fuel-Optimal Powered Descent Guidance,''
 \emph{Advances in Space Research}, Vol.~78, No.~4, 2026, pp.~3919--3934. \url{https://doi.org/10.1016/j.asr.2026.06.014}.
+\bibitem{freire2023} Freire, V., and Xu, X., ``Flatness-Based Quadcopter Trajectory Planning and Tracking with Continuous-Time
+Safety Guarantees,'' \emph{IEEE Transactions on Control Systems Technology}, Vol.~31, No.~6, 2023, pp.~2319--2334.
+\url{https://doi.org/10.1109/TCST.2023.3250954}.
 \bibitem{repo} Propulsive Landers at Georgia Tech, ``lossless-navigation-paper: Lean Proofs, Certificates, and Guidance Software for
 Powered Descent,'' software and data repository, 2026. \url{https://github.com/Propulsive-Landers-GT/lossless-navigation-paper}.
 \bibitem{aumann1965} Aumann, R. J., ``Integrals of Set-Valued Functions,'' \emph{Journal of Mathematical Analysis and Applications},
@@ -595,5 +615,6 @@ CADE 28}, Lecture Notes in Computer Science, Vol.~12699, Springer, Cham, 2021, p
 Conference on Certified Programs and Proofs}, ACM, New York, 2020, pp.~367--381. \url{https://doi.org/10.1145/3372885.3373824}.
 \bibitem{ipopt} W\"achter, A., and Biegler, L. T., ``On the Implementation of an Interior-Point Filter Line-Search Algorithm for
 Large-Scale Nonlinear Programming,'' \emph{Mathematical Programming}, Vol.~106, No.~1, 2006, pp.~25--57. \url{https://doi.org/10.1007/s10107-004-0559-y}.
+\bibitem{lawden1963} Lawden, D. F., \emph{Optimal Trajectories for Space Navigation}, Butterworths, London, 1963.
 \end{thebibliography}
 \end{document}
