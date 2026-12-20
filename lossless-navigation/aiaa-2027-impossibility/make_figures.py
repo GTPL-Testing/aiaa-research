@@ -3,9 +3,9 @@
 AIAA figure rules followed here: no background, borders or outlines; no caption inside the figure; axis labels in words
 with units after a comma; all text at least 8 pt at the printed size (figures are saved at their printed size).
 
-Usage (from this directory):  ../lossless-navigation/solver/.venv/bin/python make_figures.py
+Usage (from this directory):  ../solver/.venv/bin/python make_figures.py
 Fig. 1 is computed here from the closed-form dive-then-brake witness. Fig. 2 reads
-../lossless-navigation/solver/results/audit_hop_ring.json (written by solver/scripts/audit_hop_ring.py).
+../solver/results/audit_hop_ring.json (written by solver/scripts/audit_hop_ring.py).
 """
 import json
 import os
@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS = os.path.join(HERE, '..', 'lossless-navigation', 'solver', 'results')
+RESULTS = os.path.join(HERE, '..', 'solver', 'results')
 FIG = os.path.join(HERE, 'figures')
 
 plt.rcParams.update({'font.family': 'serif', 'font.serif': ['STIXGeneral', 'Times New Roman', 'DejaVu Serif'],

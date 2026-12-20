@@ -8,8 +8,8 @@ lives, how solid its evidence is, and what it still needs. For the results thems
 | # | Paper | Where | Length | State |
 |---|---|---|---|---|
 | 0 | Comprehensive paper: every result in the repository | `paper/main.pdf` (internal), `paper/main-share.pdf` (shareable) | 50 pages | Written, revision 8. Not peer reviewed. |
-| 1 | Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent | `../aiaa-2027-impossibility/` | 10 pages, AIAA format | Written as a draft for the authors to take over. Standalone. |
-| 2 | A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander | `../aiaa-2027-algorithm/` | 11 pages, AIAA format | Written as a draft for the authors to take over. Standalone. |
+| 1 | Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent | `aiaa-2027-impossibility/` | 10 pages, AIAA format | Written as a draft for the authors to take over. Standalone. |
+| 2 | A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander | `aiaa-2027-algorithm/` | 11 pages, AIAA format | Written as a draft for the authors to take over. Standalone. |
 | 3 | The LCvx thrust slack inside 6-DOF successive convexification | `scvx-thrust-relaxation/` (results and Lean proof); Section 4.7 of paper 0 | Not written as a paper | Candidate. The work is complete enough to write up. |
 
 Papers 1 and 2 do not cite each other or paper 0. Each cites only the public repository, for the Lean sources, the

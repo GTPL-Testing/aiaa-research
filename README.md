@@ -5,10 +5,17 @@ old repository with its full git history.
 
 | Folder | What it is | Status |
 |---|---|---|
-| [`aiaa-2027-impossibility/`](aiaa-2027-impossibility) | AIAA Regional Student Conference paper 1: *Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent*. No convex program of the LCvx kind can be exact for 5-DOF or 6-DOF descent once the thrust direction is tied to a body that turns at a finite rate. Proved and machine-checked in Lean. | Draft, 10 of 11 pages |
-| [`aiaa-2027-algorithm/`](aiaa-2027-algorithm) | AIAA Regional Student Conference paper 2: *A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander*. Our planner (CoP-SOCP): one SOCP whose plans are all flyable, about 30 times faster than successive convexification, giving up completeness. | Draft, 11 of 11 pages |
-| [`lossless-navigation/`](lossless-navigation) | The research behind both papers: the comprehensive 49-page paper (`paper/`), Lean proofs (`lean/`), certificates and numerics (`numerics/`), the planner and benchmarks (`solver/`). Formerly the `lossless-navigation-paper` repo. | Research workspace |
+| [`lossless-navigation/`](lossless-navigation) | Powered-descent guidance research: why lossless convexification cannot be exact for 5-DOF and 6-DOF descent, and our faster planner. Formerly the `lossless-navigation-paper` repo. | See below |
 | [`collaborative-navigation/`](collaborative-navigation) | Collaborative navigation paper: ROS 2 drone simulation and application code. Formerly `Collaborative-Navigation-Paper`. | In progress |
+
+Inside `lossless-navigation/`:
+
+| Folder | What it is | Status |
+|---|---|---|
+| [`aiaa-2027-impossibility/`](lossless-navigation/aiaa-2027-impossibility) | AIAA Regional Student Conference paper 1: *Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent*. No convex program of the LCvx kind can be exact for 5-DOF or 6-DOF descent once the thrust direction is tied to a body that turns at a finite rate. Proved and machine-checked in Lean. | Draft, 10 of 11 pages |
+| [`aiaa-2027-algorithm/`](lossless-navigation/aiaa-2027-algorithm) | AIAA Regional Student Conference paper 2: *A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander*. Our planner (CoP-SOCP): one SOCP whose plans are all flyable, about 30 times faster than successive convexification, giving up completeness. | Draft, 11 of 11 pages |
+| [`paper/`](lossless-navigation/paper) | The comprehensive 49-page paper behind both. | Reference |
+| `lean/`, `numerics/`, `solver/`, `math/` | Lean proofs, certificates and numerics, the planner and benchmarks, written-out proofs. | Research workspace |
 
 ## The two AIAA student-conference papers
 
@@ -23,15 +30,15 @@ is *exact* (feasible at exactly the landings that exist); the second gives a pro
 
 ### Build
 
-From each paper's folder:
+From each paper's folder (`lossless-navigation/aiaa-2027-*`):
 
 ```bash
 latexmk -pdf main.tex
 ```
 
-Figures are regenerated with `python make_figures.py` from the same folder (needs the solver environment in
-`lossless-navigation/solver`, see its README). `algorithm/` Fig. 3 and every number in it come from
-`lossless-navigation/solver/RESULTS-FLAT.md`; `impossibility/` Fig. 2 reads `solver/results/audit_hop_ring.json`.
+Figures are regenerated with `../solver/.venv/bin/python make_figures.py` from the same folder (needs the solver environment in
+`lossless-navigation/solver`, see its README). The algorithm paper's Fig. 3 and every number in it come from
+`lossless-navigation/solver/RESULTS-FLAT.md`; the impossibility paper's Fig. 2 reads `solver/results/audit_hop_ring.json`.
 
 ### Format: the rules they follow
 

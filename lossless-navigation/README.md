@@ -30,7 +30,7 @@ Against standard successive convexification, with each planner's computation tim
 | The impossibility answer and its exact scope, in two pages | [`FINAL-REPORT.md`](FINAL-REPORT.md) |
 | The status of every individual claim (Lean / proved / numerical / open) | [`SYNTHESIS.md`](SYNTHESIS.md) |
 | The comprehensive paper (shareable version, 50 pages; revision 8 holds every result in this repository) | [`paper/main-share.pdf`](paper/main-share.pdf) |
-| The two AIAA student-conference papers (10 and 11 pages), and what else could be published | [`PAPERS.md`](PAPERS.md), [`../aiaa-2027-impossibility/`](../aiaa-2027-impossibility/), [`../aiaa-2027-algorithm/`](../aiaa-2027-algorithm/) |
+| The two AIAA student-conference papers (10 and 11 pages), and what else could be published | [`PAPERS.md`](PAPERS.md), [`aiaa-2027-impossibility/`](aiaa-2027-impossibility/), [`aiaa-2027-algorithm/`](aiaa-2027-algorithm/) |
 | What of LCvx survives inside successive convexification (thrust slack, with its own Lean proof) | [`scvx-thrust-relaxation/README.md`](scvx-thrust-relaxation/README.md) |
 | An independent second look at the impossibility proofs | [`numerics/independent-check/README.md`](numerics/independent-check/README.md) |
 | To check the proofs yourself | [Checking the results](#checking-the-results) below |
