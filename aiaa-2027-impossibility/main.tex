@@ -1,7 +1,24 @@
 % AIAA student-conference paper 1 of 2: the impossibility result (11-page limit).
-% Companion: ../algorithm/main.tex. Shared format: ../aiaa-format.tex.
+% Companion: ../aiaa-2027-algorithm/main.tex. Class: new-aiaa.cls (in this folder).
 % Build: latexmk -pdf main.tex   (from this directory)
-\input{../aiaa-format}
+\documentclass[conf]{new-aiaa}
+% AIAA's official LaTeX class for conference (meeting) papers, new-aiaa.cls v1.2 (Overleaf; same file AIAA links from its
+% Technical Presenter Resources). AIAA states that the LaTeX and Word templates produce the same format.
+\usepackage{amsmath}
+\let\openbox\relax
+\usepackage{amsthm}
+\usepackage{graphicx,booktabs,array}
+\usepackage{enumitem}
+\newtheoremstyle{aiaa}{4pt}{4pt}{\itshape}{}{\bfseries}{.}{0.5em}{}
+\theoremstyle{aiaa}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ez}{e_z}
+
 \newtheorem{definition}{Definition}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\F}{F_{t_f}}
@@ -9,26 +26,22 @@
 \newcommand{\us}{\_\allowbreak}
 \newcommand{\lean}[1]{\texttt{\small #1}}
 
-\begin{document}
-\begin{center}
-{\fontsize{24}{28}\selectfont\bfseries Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent\par}
-\vspace{14pt}
+\title{Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent}
 % Authors: Regional Student Conference rules require every author to be identified in the first-page footnote by
 % status (Undergraduate / Master's / Doctoral Student or Faculty Member), role (Contributing Student Author or Mentor
 % Author) and AIAA membership. Undergraduate and Graduate categories allow at most two Contributing Student Authors;
 % the Team category needs three or more. Contributing Student Authors are listed before Mentor Authors.
 % A student may be a Contributing Student Author on only ONE paper in the High School, Undergraduate or Graduate
 % category, but on more than one paper in the Team category. See ../README.md before choosing authors for the two papers.
-{\large [First A. Author]\footnote{[Undergraduate] Student, [Daniel Guggenheim School of Aerospace Engineering], AIAA University Student
-Member and Contributing Student Author.} and [Second B. Author]\footnote{[Undergraduate] Student, [Daniel Guggenheim School of
-Aerospace Engineering], AIAA University Student Member and Contributing Student Author.}\par}
-{\large\itshape Georgia Institute of Technology, Atlanta, Georgia, 30332\par}
-\vspace{10pt}
-{\large [Faculty C. Mentor]\footnote{[Professor], [Daniel Guggenheim School of Aerospace Engineering], [AIAA member grade], Mentor Author.}\par}
-{\large\itshape Georgia Institute of Technology, Atlanta, Georgia, 30332\par}
-\end{center}
+\author{[First A. Author]\footnote{[Undergraduate] Student, [Daniel Guggenheim School of Aerospace Engineering], AIAA University Student Member and Contributing Student Author.} and [Second B. Author]\footnote{[Undergraduate] Student, [Daniel Guggenheim School of Aerospace Engineering], AIAA University Student Member and Contributing Student Author.}}
+\affil{Georgia Institute of Technology, Atlanta, Georgia, 30332}
+\author{[Faculty C. Mentor]\footnote{[Professor], [Daniel Guggenheim School of Aerospace Engineering], [AIAA member grade], Mentor Author.}}
+\affil{Georgia Institute of Technology, Atlanta, Georgia, 30332}
 
-\begin{aiaaabstract}
+\begin{document}
+\maketitle
+
+\begin{abstract}
 Lossless convexification solves three-degree-of-freedom powered-descent guidance exactly as one convex program. We prove that
 no formulation of that kind exists once the thrust direction is tied to a body that turns at a finite rate. A convex program
 that receives the initial position and velocity through affine constraints, and that is feasible exactly when a landing
@@ -41,7 +54,7 @@ windows, and these statements are checked by the Lean~4 proof assistant. We also
 for descents that begin in the air, and report what is proved and what is only observed numerically when the gimbal is the
 sole source of torque. The result excludes exactness and nothing else: a convex program that returns only flyable
 trajectories remains possible, and we outline one.
-\end{aiaaabstract}
+\end{abstract}
 
 \section{Nomenclature}
 {\renewcommand{\arraystretch}{1.0}\noindent
@@ -541,8 +554,8 @@ Dynamics}, Vol.~43, No.~8, 2020, pp.~1399--1413. \url{https://doi.org/10.2514/1.
 CADE 28}, Lecture Notes in Computer Science, Vol.~12699, Springer, Cham, 2021, pp.~625--635. \url{https://doi.org/10.1007/978-3-030-79876-5_37}.
 \bibitem{mathlib} The mathlib Community, ``The Lean Mathematical Library,'' \emph{Proceedings of the 9th ACM SIGPLAN International
 Conference on Certified Programs and Proofs}, ACM, New York, 2020, pp.~367--381. \url{https://doi.org/10.1145/3372885.3373824}.
-\bibitem{repo} Propulsive Landers at Georgia Tech, ``lossless-navigation-paper: Lean Proofs, Certificates, and Guidance Software for
-Powered Descent,'' software and data repository, 2026. \url{https://github.com/Propulsive-Landers-GT/lossless-navigation-paper}.
+\bibitem{repo} Propulsive Landers at Georgia Tech, ``aiaa-research: Lean Proofs, Certificates, and Guidance Software for
+Powered Descent,'' software and data repository, 2026. \url{https://github.com/Propulsive-Landers-GT/aiaa-research}.
 \bibitem{lasserre2008} Lasserre, J. B., Henrion, D., Prieur, C., and Tr\'elat, E., ``Nonlinear Optimal Control via Occupation Measures
 and LMI-Relaxations,'' \emph{SIAM Journal on Control and Optimization}, Vol.~47, No.~4, 2008, pp.~1643--1666.
 \url{https://doi.org/10.1137/070685051}.

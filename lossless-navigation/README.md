@@ -30,7 +30,7 @@ Against standard successive convexification, with each planner's computation tim
 | The impossibility answer and its exact scope, in two pages | [`FINAL-REPORT.md`](FINAL-REPORT.md) |
 | The status of every individual claim (Lean / proved / numerical / open) | [`SYNTHESIS.md`](SYNTHESIS.md) |
 | The comprehensive paper (shareable version, 50 pages; revision 8 holds every result in this repository) | [`paper/main-share.pdf`](paper/main-share.pdf) |
-| The AIAA-format papers (one combined 11-page paper, or two separate papers of 10 and 11 pages), and what else could be published | [`PAPERS.md`](PAPERS.md), [`paper/aiaa-student/`](paper/aiaa-student/) |
+| The two AIAA student-conference papers (10 and 11 pages), and what else could be published | [`PAPERS.md`](PAPERS.md), [`../aiaa-2027-impossibility/`](../aiaa-2027-impossibility/), [`../aiaa-2027-algorithm/`](../aiaa-2027-algorithm/) |
 | What of LCvx survives inside successive convexification (thrust slack, with its own Lean proof) | [`scvx-thrust-relaxation/README.md`](scvx-thrust-relaxation/README.md) |
 | An independent second look at the impossibility proofs | [`numerics/independent-check/README.md`](numerics/independent-check/README.md) |
 | To check the proofs yourself | [Checking the results](#checking-the-results) below |
@@ -57,9 +57,8 @@ Against standard successive convexification, with each planner's computation tim
 |---|---|
 | `main-share.pdf` | **Shareable version.** Reader-facing status tags, a "how to check" box and a methods statement; no internal pointers. |
 | `main.pdf` | Internal draft: same content plus pointers to project files and referee status tags. |
-| `main.tex`, `sections/*.tex`, `refs.bib`, `figures/` | LaTeX sources. Sections: 01 introduction, 02 formulation, 03 impossibility, 04 possibility (4.5: the sound single convex program, Theorem F; 4.7: the thrust slack inside successive convexification), 05 numerics, 055 practice (6.3: planner F against SCvx and B), 06 formalization, 07 discussion; appendices A-D hold the earlier proofs and E the proof of Theorem F. |
+| `main.tex`, `sections/*.tex`, `refs.bib`, `figures/` | LaTeX sources. Sections: 01 introduction, 02 formulation, 03 impossibility, 04 possibility (4.5: the sound single convex program CoP-SOCP, Theorem CoP; 4.7: the thrust slack inside successive convexification), 05 numerics, 055 practice (6.3: CoP-SOCP against SCvx), 06 formalization, 07 discussion; appendices A-D hold the earlier proofs and E the proof of Theorem CoP. |
 | `Makefile` | `make draft` builds `main.pdf`; `make share` builds `main-share.pdf`. Edit `\paperauthors` in `main.tex` to set the author line. |
-| `aiaa-student/` | Standalone papers for the AIAA Regional Student Conferences (11-page limit, AIAA meeting-paper format). `combined/`: the impossibility theorem and the landing algorithm in one 11-page paper. `impossibility/` and `algorithm/`: the same material as two papers (10 and 11 pages) with more detail in each. `make student` builds all three. Its `README.md` explains the choice, lists the conference rules, and says what the authors must settle before submitting, including whether AI-produced work is eligible. |
 | `CLAIMS-MAP.md` | Maps every theorem in the paper to its registry row, proof file and Lean name. |
 | `AUDIT.md` | Final independent audit of the paper against the proofs and the Lean code (2026-11-07), with addenda listing what revisions 7, 7.1 and 8 changed and how each was checked. |
 
@@ -121,7 +120,7 @@ Key Lean files (all under `lean/LcvxObstruction/LcvxObstruction/`):
 | `verify-imp/`, `verify-pos6/`, `verify-sdp2/`, `verifier-sdp/` | Referees' independent re-computations. |
 | `independent-check/` | A second reader's check of the impossibility result from the PDF alone: an independent simulator, four scripts that try to break Theorems B*, B and Lemma S, and the finding that corrected condition (S1) of Theorem B*. |
 
-### `solver/`: the landing algorithm (planner F) and the earlier planners B and S
+### `solver/`: the landing algorithm (CoP-SOCP, called planner F in the code) and the SCvx baseline
 | Path | Contents |
 |---|---|
 | `RESULTS-FLAT.md` | **Benchmarks of the landing algorithm** against SCvx and planner B: open loop, exact replay, hop map, closed-loop Monte Carlo with computation time counted, ablations, stress test. |
