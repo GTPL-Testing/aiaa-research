@@ -45,16 +45,16 @@ certificates and the software.
 - **What is new and what is not.** Flatness, splines and a single SOCP with continuous-time guarantees exist for
   quadcopters (Freire and Xu, 2023). New here are the convex restrictions for the gimbal-angle limit and for throttle
   limits with depleting mass on a vehicle that turns itself by deflecting its thrust, and their proof.
-- **Evidence.** Proved on paper (`math/10-landing-proof.md`), tested numerically (33 tests, replays, a 600-solve stress
+- **Evidence.** Proved on paper (`math/10-landing-proof.md`), tested numerically (36 tests, replays, a 600-solve stress
   test), benchmarked in simulation against successive convexification, and, since 2026-12-20, measured against a certified
   continuous-time fuel lower bound that holds for every flight (within 0.73 %, `solver/RESULTS-FLAT.md` §1).
   A proof over the whole descent envelope of a 50 m hop that a flyable plan exists from every state, within 1.1 to 2.4 s
-  of the shortest landing (§10). The soundness proof had an independent check in December 2026
-  (`numerics/independent-check/THEOREM-F.md`, PR 11): all lemmas hold; its wording fixes are folded in.
-- **Honest limits, stated in the paper.** The soundness theorem has had no independent reader and is machine-checked
-  only in its first step. Slew-rate limits are checked per plan, not guaranteed. Nothing has run on hardware. It is
+  of the shortest landing (§10).
+- **Honest limits, stated in the paper.** The soundness theorem has had one independent reader
+  (`numerics/independent-check/THEOREM-F.md`: all six lemmas hold; its five wording fixes are folded in) and is
+  machine-checked only in its first step. Slew-rate limits are checked per plan, not guaranteed. Nothing has run on hardware. It is
   worse than successive convexification on hop fuel and on minimum flight time.
-- **Still needs.** An independent check of the theorem, in the style of `numerics/independent-check/`; confirmation
+- **Still needs.** The five wording fixes from the independent check; confirmation
   from measured mass properties that the center of percussion stays put; ideally hardware or flight data.
 
 ## The combined paper (1+2)

@@ -92,7 +92,7 @@ The guarantee holds only for the shipped program (independent check, PR 11, `num
 ```bash
 cd solver
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python numpy scipy cvxpy clarabel ecos casadi matplotlib pytest
-OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q            # 35 tests here, 36 with PR 11; about 2 minutes
+OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q            # 36 tests, about 2 minutes
 OMP_NUM_THREADS=1 .venv/bin/python scripts/example_landing.py
 ```
 
