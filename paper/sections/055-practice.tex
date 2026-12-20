@@ -7,8 +7,8 @@
 The theory makes four predictions for a real attitude-rate-limited lander.
 \begin{enumerate}[leftmargin=*,itemsep=2pt,label=(P\arabic*)]
 \item \emph{False feasibility.} A uniform convex relaxation that contains every flyable trajectory also accepts boundary data
-from which no flyable trajectory lands (\cref{thm:A,thm:Bstar}). A 3-DOF guidance program will therefore report ``optimal'' for
-some landings the vehicle cannot fly.
+from which no flyable trajectory lands (\cref{thm:A,thm:Bstar}). It will therefore report ``optimal'' for some landings the
+vehicle cannot fly.
 \item \emph{Where the difficulty lives.} The nonconvexity lies entirely in the choice of attitude profile (\cref{thm:CU}).
 Any planner that iterates on the attitude can, in principle, reach the 6-DOF optimum; no single convex program of the class of
 \cref{thm:A} can do so for all boundary data.
@@ -22,8 +22,6 @@ from the club simulator's mass table) \pnote{solver/README.md, RESULTS.md, RESUL
 
 \subsection{Methods compared}
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-\item \textbf{3-DOF LCvx}: the 3-DOF lossless convexification of \cite{acikmese2007jgcd,acikmese2013tcst} with a shortest-feasible
-$t_f$ search, as used for this class of vehicle.
 \item \textbf{SCvx}: standard 6-DOF successive convexification \cite{szmuk2018gnc,reynolds2020ptr} on the full quaternion rigid body.
 The whole nonlinear dynamics are linearized about the current trajectory (multiple shooting), with virtual control under an exact
 $\ell_1$ penalty, an $\infty$-norm trust region and the usual actual-to-predicted ratio test.
@@ -64,30 +62,20 @@ which makes LB a lower bound. Its grid discretization is not covered.
 \subsection{Results}
 \begin{itemize}[leftmargin=*,itemsep=2pt]
 \item \emph{(P1) False feasibility, visible in practice.} On a grid of 20 pad-hop targets (launch speeds 5--7~m/s, landing offsets
-0--6~m, $t_f=4$~s), the 3-DOF relaxation and 3-DOF LCvx report ``optimal'' at all 20. Neither SCvx nor IPOPT finds a flyable plan
+0--6~m, $t_f=4$~s), the 3-DOF relaxation, which is complete, reports ``optimal'' at all 20. Neither SCvx nor IPOPT finds a flyable plan
 at 11 of them: all 8 targets with launch speed $\ge6.5$~m/s, plus 3 targets 6~m away. The two agree on feasibility in all 20 cells,
 and on fuel within $0.3\%$ where they find a plan. ``No plan found'' is not a proof of infeasibility, but this is exactly the failure
-mode \cref{thm:A} predicts (\cref{cor:A}). In-air, the 3-DOF LCvx plans are not flyable either: 3 of 8 deliver 296--305~N on the
-``400~N'' arc (lossiness at minimum throttle, as \cref{thm:CS} predicts), and all demand instantaneous thrust re-pointing.
+mode \cref{thm:A} predicts (\cref{cor:A}).
 \item \emph{(P2) Iterating on the attitude reaches the 6-DOF optimum.} On 16 open-loop in-air problems (8 scenarios, each at the
 reference final time and 0.5~s after it), every SCvx plan passed the certificate (replay landing within 1~mm), was within $0.03\%$ of
 the best IPOPT optimum on every problem, and was at most $0.85\%$ above LB, so within 1\% of the 6-DOF optimum at that $t_f$. SCvx
 converges from a straight-line initial guess as well as from the 3-DOF solution.
 \item \emph{(P3) Exactness given the attitude} is a theorem (\cref{thm:C6}) and is not tested separately here. It is the reason the
 attitude can be eliminated altogether on a pure-TVC vehicle, which is what CoP-SOCP does (\cref{sec:practiceF}).
-\item \emph{Closed loop.} The 6-DOF plant has wind, gusts, thrust noise, $5\%$ Isp error and gimbal misalignment; both methods use
-a common tracker and 1~Hz replans. Success means touchdown $\le1$~m/s, lateral error $\le1$~m and tilt $\le5^\circ$.
-\begin{center}\small
-\begin{tabular}{@{}lcc@{}}\toprule
- & 3-DOF LCvx & SCvx \\\midrule
-in-air success (40 runs) & $28\%$ & $100\%$ \\
-median touchdown speed, in-air & 2.42~m/s & 0.13~m/s \\
-pad-hop success (30 runs) & $0\%$ & $100\%$ \\
-solver time per replan, mean (in-air) & 0.007~s & 0.62~s \\\bottomrule
-\end{tabular}
-\end{center}
-Attitude-aware 6-DOF guidance lands every in-air run, against $28\%$ for 3-DOF LCvx (median touchdown 0.13~m/s and 3~cm, worst
-0.37~m/s and 10~cm).
+\item \emph{Closed loop.} The 6-DOF plant has wind, gusts, thrust noise, $5\%$ Isp error and gimbal misalignment; SCvx uses a
+tracker and 1~Hz replans, with each plan applied at the instant its state was sampled. Success means touchdown $\le1$~m/s, lateral
+error $\le1$~m and tilt $\le5^\circ$. SCvx lands all 40 in-air descents (median touchdown 0.13~m/s and 3~cm, worst 0.37~m/s and
+10~cm) and all 30 pad hops, with a mean solver time of 0.62~s per replan in the air.
 \end{itemize}
 
 \subsection{A sound single convex program in the loop}\label{sec:practiceF}
@@ -105,8 +93,8 @@ This is \cref{lem:F-flat} seen numerically; the error is integration error.
 of SCvx miss by a median 0.45~m and plans of CoP-SOCP by 0.03~m: the table keeps $\varepsilon$ within $1\%$ over a descent, while
 frozen inertia lets $J_t/(mL)$ drift by $6\%$.
 \item \emph{Soundness and completeness on the hop grid.} On the 20 pad-hop targets of (P1), CoP-SOCP is infeasible at all 11 targets
-where no flyable plan was found, and at 5 of the 9 where one exists; those 5 it reaches with 0.06--0.41~s more flight time. 3-DOF
-LCvx accepts all 20. In 600 solves of 300 random problems (default and random references), 458 were feasible and none violated a
+where no flyable plan was found, and at 5 of the 9 where one exists; those 5 it reaches with 0.06--0.41~s more flight time. The 3-DOF
+relaxation accepts all 20. In 600 solves of 300 random problems (default and random references), 458 were feasible and none violated a
 planning limit at any of 1201 instants.
 \item \emph{The obstruction on this model.} With these planning limits, a 4~s hop launched vertically at 6.3~m/s can land 1, 2 or
 3~m away, but IPOPT finds no plan that lands on the launch point, from symmetric starts or from nine asymmetric ones. The landable
@@ -154,8 +142,8 @@ IPOPT 6-DOF multistart, and one solve of CoP-SOCP. Numerical.}\label{fig:openloo
 pad hops. Vertical lines mark median lateral error. Numerical.}\label{fig:mcflat}
 \end{figure}
 
-\paragraph{What this shows and does not show.} The evidence is consistent with the predictions. 3-DOF guidance produces plans the
-vehicle cannot fly and claims landings it cannot reach. Successive convexification, which iterates on the attitude, reaches the 6-DOF
+\paragraph{What this shows and does not show.} The evidence is consistent with the predictions. A complete convex relaxation claims
+landings the vehicle cannot reach. Successive convexification, which iterates on the attitude, reaches the 6-DOF
 optimum and lands reliably. Iteration is not necessary for flyable plans: the single program \eqref{eq:PF} gives up $0.1\%$ of fuel
 at the operating point and a few tenths of a second of minimum flight time, never returned an unflyable plan, and, because it is fast
 enough to replan ten times a second, landed more accurately than successive convexification once computation time was counted. Not

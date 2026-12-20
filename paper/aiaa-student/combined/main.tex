@@ -501,7 +501,7 @@ and constant $\varepsilon$, integrated to a relative tolerance of $10^{-13}$: in
 the constants above and with randomly chosen ones; 458 of the 600 solves were feasible, and no plan violated a planning limit
 at any of 1201 instants. To test Proposition~\ref{prop:inc}, both planners and a nonconvex solver were run on 20 hops of
 exactly 4~s. No flyable plan was found for 11 of the targets, and CoP-SOCP is infeasible at all 11; it is also infeasible at five of
-the nine targets where a plan exists. A 3-DOF LCvx program reports an optimal solution at all 20, which is the false
+the nine targets where a plan exists. The 3-DOF relaxation, a complete convex program, reports an optimal solution at all 20, which is the false
 feasibility that Theorem~\ref{thm:A} predicts for a complete program.
 
 \subsection{Closed Loop with Computation Time Counted}

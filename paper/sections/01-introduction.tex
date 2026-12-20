@@ -30,9 +30,7 @@ On a gimballed (TVC) lander the thrust acts along an engine axis that can deflec
 the body axis $b$. The body axis itself turns at a finite rate, and on a pure-TVC vehicle it is turned \emph{by} the
 gimbal. A 3-DOF LCvx solution can ask for thrust-direction changes the vehicle cannot follow. The lander that
 motivated this study is a small throttleable TVC vehicle ($\approx 80$~kg wet, thrust 400--1000~N, $\pm15^\circ$
-box gimbal, usable body rate 0.3--0.5~rad/s). Its stored 3-DOF LCvx solutions contain thrust-direction jumps of
-$15^\circ$ within one 24~ms control step, plus $180^\circ$ azimuth flips, which would require angular accelerations
-around $10^3$~rad/s$^2$. The vehicle can deliver 1--3.5~rad/s$^2$. The question we address is whether \emph{any}
+box gimbal, usable body rate 0.3--0.5~rad/s, angular acceleration 1--3.5~rad/s$^2$). The question we address is whether \emph{any}
 LCvx-type convex program can be lossless once the attitude dynamics are part of the model.
 
 \paragraph{The answer in one paragraph.}
@@ -100,8 +98,7 @@ a single SOCP in centre-of-percussion coordinates, with the actuator limits as c
 prove that all its feasible points are trajectories of the model within the limits at every instant (\cref{thm:F}); by
 \cref{thm:A} it cannot also be complete (\cref{prop:F-inc}).
 \item \emph{Implications for guidance} (\cref{sec:practice}). A numerical study on the motivating vehicle confirms the theory's
-predictions: 3-DOF LCvx reports ``optimal'' for pad hops no flyable plan can reach, and lands $28\%$ of in-air closed-loop runs,
-while standard 6-DOF successive convexification, which iterates on the attitude, reaches the 6-DOF optimum to within $0.03\%$ and
+predictions: a complete convex relaxation reports ``optimal'' for pad hops no flyable plan can reach, while standard 6-DOF successive convexification, which iterates on the attitude, reaches the 6-DOF optimum to within $0.03\%$ and
 lands every in-air run. The single program of \cref{thm:F} (CoP-SOCP) uses $0.1\%$ more fuel at the operating
 point, needs 0.04--0.22~s more minimum flight time in the air (up to 0.4~s on hops), and solves in about 30~ms. With each planner's
 computation time counted it lands all 70 test cases, within 1.1~cm in the air against 18~cm for successive convexification; at equal
