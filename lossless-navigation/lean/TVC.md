@@ -1,5 +1,10 @@
 # Pure TVC and B* with mass depletion: Lean ↔ mathematics map
 
+> **2026-12-21:** the unformalized hypothesis `TVC1Reduction` below is superseded. `TVCReduction/Final.lean` proves the
+> reduction for the concrete model (`tvc_gain_le`, `tvc1_concrete`); its remaining inputs are the computer-checked
+> certificate inequalities, the localization tables and the witness, all verified outside Lean in exact or interval
+> arithmetic. See `TVC-REDUCTION.md`.
+
 Author: [lean-tvc]. Project `lean/LcvxObstruction` (Lean 4 `v4.36.0-rc2`, Mathlib pinned). All files below are imported from
 the root `LcvxObstruction.lean`; the full `lake build` is green. No `sorry`, no `axiom`. `#print axioms` for every theorem
 listed here (run `lake env lean LcvxObstruction/TVC/Axioms.lean`) gives only `[propext, Classical.choice, Quot.sound]`.

@@ -307,7 +307,8 @@ Not covered. With $\alpha>0$, $\varepsilon(m(t))$ gives $\ddot y$ the extra term
   - TVC-3, $t_f=3$, tilt cap 80°/30°;
   - **TVC-5, $t_f=5$, tilt cap 80°/30°** (margin 0.20%).
 - **Numerical only.**
-  - $t_f=7$: the certificate fails by 4.8%, with the best generator from $t_f=5$. The idealized bound is still below $G_w$, so a better multiplier generator should close it.
+  - $t_f=7$: **certified 2026-12-21** (tilt cap 80° and 30°). The multipliers now come from a dissipation-inequality SDP on the fine recursion (`numerics/proof-tvc/tf7/lmi_opt.py`), which replaces the zero-extended 2 s generator. Use the repaired certificate in `numerics/proof-tvc/tf7/repaired/`: $U_{\rm tot}\le1.292152\cdot10^{-3}$ (cap 80), $\le1.292222\cdot10^{-3}$ (cap 30), $G_w\ge1.364465\cdot10^{-3}$, margin 5.3%, $d_*\ge6.1\cdot10^{-5}$ m, all in Arb at 640 bits. The first 7 s tables failed the rigorous localization check at one cell (below), so they are superseded.
+  - Rigorous localization (2026-12-21, `numerics/verify-tvc-arb/loc_arb.py`): Lemma 4.0 with bootstrap recomputed in Arb with outward rounding; the tables used at 1, 2, 3 and 5 s dominate it on every cell. The first 7 s tables fell short at one cell by $1.23\cdot10^{-4}$ rad/s because `localize.py` continues $\bar v$ from the last grid point before $s^*$ as if it were $s^*$ when $s^*$ is off the grid; the repaired tables are the cellwise maximum with the rigorous bound. The 3 s grid has the same off-grid $s^*$ but passes with margin $1.56\cdot10^{-4}$.
   - The rate-limited, mass-depleting full-6DOF model is nonconvex in [adversary-6dof]'s simulations (§5.3).
 - **Open:** all items below.
 

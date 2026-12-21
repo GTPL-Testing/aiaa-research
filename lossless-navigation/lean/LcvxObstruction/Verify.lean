@@ -4,7 +4,7 @@ Verify.lean: one-command check of the formal results cited in the paper.
   lake env lean Verify.lean
 
 1. Prints the statements of the headline theorems (so you can read exactly what is proved).
-2. For every Lean declaration cited in the paper (126 names), checks that it exists and that its
+2. For every Lean declaration cited in the paper (138 names), checks that it exists and that its
    proof depends only on Lean's three standard axioms: propext, Classical.choice, Quot.sound.
    Any `sorry` would show up here as the axiom `sorryAx`; any custom axiom would also be reported.
 The command fails with an error if any declaration is missing or uses another axiom.
@@ -18,6 +18,9 @@ open Lean Elab Command
 #check @LcvxObstruction.no_lossless_relaxation_constrained_5dof
 #check @LcvxObstruction.no_lossless_relaxation_constrained_upright_6dof
 #check @LcvxObstruction.not_isLossless_of_not_convex
+#check @LcvxObstruction.Soundness.soundness_spline
+#check @LcvxObstruction.TVC.tvc1_concrete
+#check @LcvxObstruction.landingSet_dist_ge_euclid
 #print LcvxObstruction.UniformConvexRelaxation
 #print LcvxObstruction.UniformConvexRelaxation.IsLossless
 
@@ -152,7 +155,19 @@ def citedNames : List Name := headlineNames ++ [
   `LcvxSolver.theta_rate_bound,
   `LcvxSolver.throttle_slew_foh,
   `LcvxSolver.value3_le_value6,
-  `LcvxSolver.value3_le_value6_freeTime]
+  `LcvxSolver.value3_le_value6_freeTime,
+  `LcvxObstruction.landingSet_dist_ge_euclid,
+  `LcvxObstruction.landingSet_dist_ge_mass_euclid,
+  `LcvxObstruction.Soundness.soundness,
+  `LcvxObstruction.Soundness.soundness_spline,
+  `LcvxObstruction.Soundness.flat_unique,
+  `LcvxObstruction.Soundness.hull_of_quintic,
+  `LcvxObstruction.Soundness.convex_rowSet,
+  `LcvxObstruction.Soundness.fuel_bound,
+  `LcvxObstruction.TVC.tvc_gain_le,
+  `LcvxObstruction.TVC.tvc1_concrete,
+  `LcvxObstruction.TVC.tvc1_concrete_ctrl,
+  `LcvxObstruction.TVC.tvcRegular]
 
 def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 

@@ -155,7 +155,7 @@ verify_cert.py, witness_nl.py}` and the stored certificates `cert2_*_1.0_0.25_*.
 ## 5. Residual non-rigour and scope (honest list)
 
 1. **Inputs taken from proof-tvc.**
-   - The localized step functions $\bar\varphi,\bar v$ are computed in float. I validated them against an independent float implementation: all margins are positive, the smallest being $1.1\cdot10^{-8}$ rad in $\bar\varphi$, against float error of about $10^{-16}$.
+   - The localized step functions $\bar\varphi,\bar v$ are computed in float. I validated them against an independent float implementation: all margins are positive, the smallest being $1.1\cdot10^{-8}$ rad in $\bar\varphi$, against float error of about $10^{-16}$. **Closed 2026-12-21:** `numerics/verify-tvc-arb/loc_arb.py` recomputes them in Arb with outward rounding and every certified case passes (see math/06 §6 for the 7 s repair); `remainder_arb.py` redoes W3 with true sub-cell sups in exact arithmetic (pass); `dstar_arb.py` gives a rigorous $d_*$ at 7 s.
    - Physical constants enter as their decimal values.
    - Neither is interval arithmetic. Both are dominated by many orders of magnitude.
 2. $d_*$ (TVC-1q) and the glide-slope ratio 116 come from float/simulation evaluations, not intervals. The certified margins do not depend on them.

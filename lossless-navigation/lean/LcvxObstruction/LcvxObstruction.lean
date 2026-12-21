@@ -35,3 +35,6 @@ import LcvxObstruction.DiveBrakeQuant
 import LcvxObstruction.DiveBrakeQuantMass
 import LcvxObstruction.TVC.Discretization
 import LcvxObstruction.GTPLMass
+import LcvxObstruction.DiveBrakeQuantEuclid
+import LcvxObstruction.Soundness.SplineTheorem
+import LcvxObstruction.TVCReduction.Final

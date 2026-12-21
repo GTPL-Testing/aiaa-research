@@ -193,14 +193,14 @@ $F$ is not convex, for any final time. This argument, and its extensions to depl
 attitude kinematics, have been checked in the Lean~4 proof assistant \cite{lean4,mathlib,repo}.
 
 For the gimbaled rigid body of Sec.~\ref{sec:model}, in which the deflection that steers the thrust also turns the body, the
-same conclusion is proved by computer-assisted certificates at final times of 1 to 5~s under simplifying assumptions
+same conclusion is proved by computer-assisted certificates at final times of 1 to 7~s under simplifying assumptions
 (constant mass and an unlimited gimbal rate) \cite{repo}. On the model and planning limits of this paper, a nonconvex solver
 \cite{ipopt} finds landings 1, 2, and 3~m from the launch point of a 4-s hop launched vertically at 6.3~m/s but none on the
 launch point itself, which is numerical evidence that the set of reachable landing points has a hole.
 
 The status of the result should be stated exactly. The projection argument is elementary and unconditional. The
 nonconvexity of $F$ is proved, and machine-checked, for the simplified model above; for the gimbaled rigid body it is certified
-in four special cases and is otherwise an observation, since a solver that finds no landing does not prove that none exists.
+in five special cases and is otherwise an observation, since a solver that finds no landing does not prove that none exists.
 This paper does not claim more. Its guarantee (Theorem~\ref{thm:sound}) does not depend on the nonconvexity of $F$, and the
 statement that the program cannot be complete (Proposition~\ref{prop:inc}) is conditional on it. What the argument does
 establish is that soundness and completeness cannot both be expected, and Eq.~\eqref{eq:cop} makes soundness inexpensive.
@@ -283,9 +283,9 @@ gimbal is producing, $T_\perp(0)=-m_0\varepsilon\beta_0$; 2) ends with $r=\dot r
 $\Pib\dot u=f\dot b$ and $f\,\Pib\ddot b=\Pib\ddot u-2\dot f\dot b$ with $\dot f=\ip b{\dot u}$, so the quantities named $\dot b$
 and $\Pib\ddot b$ in Eqs.~\eqref{eq:flat} are the derivatives of $b$. Take $\Omega=b\times\dot b$. Then $\Omega\perp b$,
 $\Omega\times b=\dot b$, and $\dot\Omega=b\times\Pib\ddot b$. The torque of the thrust is $(-Lb)\times T=Lm\varepsilon\,b\times\Pib\ddot b
-=J_t\dot\Omega$, because $m\varepsilon L=J_t$. The force is $T-mg_0\ez=m(f+\varepsilon\norm{\dot b}^2)b-m\varepsilon(\ddot b+\norm{\dot b}^2b)-mg_0\ez
+=J_t\dot\Omega$, because $m\varepsilon L=J_t$ at every instant. The force is $T-mg_0\ez=m(f+\varepsilon\norm{\dot b}^2)b-m\varepsilon(\ddot b+\norm{\dot b}^2b)-mg_0\ez
 =m(\ddot y-\varepsilon\ddot b)=m\ddot r$. Finally $\norm T=m\tau$ and $\dot m=-\alpha\tau m$ by the definition of $m$. The right-hand
-sides of Eqs.~\eqref{eq:eom} are locally Lipschitz in the state, so the solution is unique.
+sides of Eqs.~\eqref{eq:eom} are locally Lipschitz in the state while $m>0$, and zero roll fixes $\Omega(0)$, so the solution is unique.
 
 \emph{Step 2: boundary conditions.} The end control points of a B\'ezier polygon are values of the curve, so $u_z\ge\ell_b>0$ at
 $t=0$ and $t=t_f$. At $t=0$, $u(0)=f_0b_0$ with positive vertical components forces $f_0>0$ and $b(0)=b_0$; the next two
@@ -304,7 +304,7 @@ $\varepsilon\norm{\Pib\ddot b}\le\tan\dmax f\le\tan\dmax\,a$, which is $\mu\le\d
 $a\le\norm u+\varepsilon q/\ell_b$ and $\varepsilon\norm{\Pib\ddot b}\le\varepsilon G/\ell_b$ because $f\ge p\ge\ell_b$, so
 $p\le\tau\le\sigma$ by Eq.~\eqref{eq:sigma}.
 
-\emph{Step 4: every instant.} Equations~(\ref{eq:tilt}--\ref{eq:sigma}) describe a convex set of points $(U,U_1,U_2,q,k,G,\sigma)$
+\emph{Step 4: every instant.} Together (since $p\ge\ell_b$ forces $q\ge0$), Eqs.~(\ref{eq:tilt}--\ref{eq:sigma}) describe a convex set of points $(U,U_1,U_2,q,k,G,\sigma)$
 that is the same for the four control tuples of a span. By Eq.~\eqref{eq:hull}, $(u,\dot u,\ddot u)(t)$ together with the
 Bernstein-weighted auxiliary numbers is a convex combination of four points of that set, so it lies in the set. Step~3
 therefore applies at every instant, with $\sigma(t)=\sum_jB_j(t)\sigma^j$.
@@ -492,14 +492,14 @@ successive convexification runs out of time first. Giving SCvx the arrival-in-ho
 CoP-SOCP is worse than SCvx in three respects: fuel on short hops, the minimum flight time (by up to 0.4~s on 4-s hops), and, when SCvx is
 given zero computation time, the touchdown speed in the air (SCvx is lower in 27 of 40 cases). The slew-rate limits are outside
 Theorem~\ref{thm:sound}; fewer than 1\% of replans failed the check and were not flown. The worst replan took 0.39~s, when every
-fallback was tried, and a flight implementation should bound that chain. Theorem~\ref{thm:sound} is proved here and tested
-numerically but is not machine-checked, apart from Eq.~\eqref{eq:cop}, which is machine-checked for constant mass \cite{repo}. The assumption of constant
+fallback was tried, and a flight implementation should bound that chain. Theorem~\ref{thm:sound}, including uniqueness and the Bernstein step, is
+machine-checked in Lean~4 for a piecewise-quintic $y$ \cite{repo}. The assumption of constant
 $\varepsilon$ must be confirmed from measured mass properties, and a guarantee that tolerates a bounded variation of
 $\varepsilon$ is not available. Nothing here has been run on flight hardware, with actuator lag, or
 with state-estimation error, and the SCvx baseline was not retuned or reimplemented for speed. Theorem~\ref{thm:sound} is
 stated for exact feasibility; a numerical solution violates the rows by up to the solver tolerance (about $10^{-6}$ here), which
-the margins between planning and physical limits absorb, and every plan is checked before it is flown. The proof of
-Theorem~\ref{thm:sound} and the experiments have not been reproduced independently; the software, its tests, the result
+the margins between planning and physical limits absorb, and every plan is checked before it is flown. The
+experiments have not been reproduced independently; the software, its tests, the result
 files, and the scripts that regenerate each table are public for that purpose \cite{repo}.
 
 \section{Conclusion}

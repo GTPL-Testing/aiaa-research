@@ -23,7 +23,7 @@ lake env lean Verify.lean
 The last command ends with
 
 ```
-PASS: all 126 cited declarations exist and depend only on propext, Classical.choice, Quot.sound.
+PASS: all 138 cited declarations exist and depend only on propext, Classical.choice, Quot.sound.
 ```
 
 and fails with an error if any cited declaration is missing or depends on any other axiom. (A `sorry` would
@@ -39,8 +39,11 @@ show up as the axiom `sorryAx`.)
 | With explicit mass depletion | `no_lossless_relaxation_constrained_*_mass` | `LcvxObstruction/DiveBrakeMass*.lean` |
 | Free final time on a window | `no_lossless_relaxation_freeTime_5dof(_mass)` | `LcvxObstruction/FreeTimeBStar.lean` |
 | Instance at the vehicle's constants | `gtpl_no_lossless_upright_6dof_mass`, `gtpl_no_lossless_freeTime_mass` | `LcvxObstruction/GTPLMass.lean` |
+| Distance bound, Euclidean form (impossibility paper Eq. (eta)) | `landingSet_dist_ge_euclid`, `landingSet_dist_ge_mass_euclid` | `LcvxObstruction/DiveBrakeQuantEuclid.lean` |
+| Gimbal-only nonconvexity, the analysis from any competitor to the certificate inequalities | `tvc_gain_le`, `tvc1_concrete`, `tvc1_concrete_ctrl` | `LcvxObstruction/TVCReduction/` (see `../TVC-REDUCTION.md`) |
+| Soundness of CoP-SOCP (algorithm paper Theorem 1), with uniqueness and the spline step | `Soundness.soundness_spline`, `Soundness.soundness`, `Soundness.flat_unique` | `LcvxObstruction/Soundness/` (see `../SOUNDNESS.md`) |
 
 The definitions a reader should check first are `UniformConvexRelaxation` and `IsLossless`
-(`LcvxObstruction/Abstract.lean`). The notes `../MODEL.md`, `../POSITIVE.md`, `../SLICE.md`, `../SOLVER.md` and
-`../TVC.md` map every Lean definition to its mathematical meaning, so you can confirm the formal statements say what
+(`LcvxObstruction/Abstract.lean`). The notes `../MODEL.md`, `../POSITIVE.md`, `../SLICE.md`, `../SOLVER.md`,
+`../TVC.md`, `../TVC-REDUCTION.md` and `../SOUNDNESS.md` map every Lean definition to its mathematical meaning, so you can confirm the formal statements say what
 the paper claims.

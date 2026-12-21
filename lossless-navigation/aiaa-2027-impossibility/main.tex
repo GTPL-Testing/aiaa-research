@@ -343,7 +343,7 @@ be added, for example a tilt limit of at least $\omega s^*$.
 The obstruction is short, but it is easy to misstate: how the data enter, the terminal attitude, the state constraints, and
 the sign conventions all matter. Its core was therefore formalized in Lean~4 with the Mathlib library
 \cite{lean4,mathlib}. Table~\ref{tab:lean} lists the main statements. The project contains no unproved step, and each of
-the 126 declarations audited by its verification script depends only on the three standard axioms of classical Lean
+the 138 declarations audited by its verification script depends only on the three standard axioms of classical Lean
 mathematics. The formal
 statement of Theorem~\ref{thm:Bstar} assumes constant bounds $0<a_{\min}\le a\le a_{\max}$ on the thrust acceleration, or
 explicit mass depletion with $0<\rho_1<\rho_2$ and $\alpha>0$; it assumes $\omega s^*\le\delta$ and
@@ -365,7 +365,7 @@ Upright touchdown & \lean{no\us lossless\us relaxation\us constrained\us upright
 6-DOF attitude kinematics, free and upright & \lean{no\us lossless\us relaxation\us constrained\us 6dof}, \lean{\ldots\us upright\us 6dof} \\
 Depleting mass, all of the above & \lean{no\us lossless\us relaxation\us constrained\us 5dof\us mass} and variants \\
 Free final time on a window & \lean{no\us lossless\us relaxation\us freeTime\us 5dof} \\
-Distance bound of Eq.~\eqref{eq:eta}, maximum-norm form & \lean{landingSet\us dist\us ge} \\
+Distance bound of Eq.~\eqref{eq:eta} & \lean{landingSet\us dist\us ge\us euclid} \\
 An 80-kg lander with thrust between 400 and 1000~N & \lean{gtpl\us no\us lossless\us upright\us 6dof\us mass} \\\bottomrule
 \end{tabular}
 \end{table}
@@ -399,8 +399,8 @@ control that nearly attains $V^*$ has nearly the lateral moment of a witness. Se
 $\norm{d_h}\le\sqrt{2(1-d_z)}$, and the Cauchy--Schwarz inequality gives $\norm{B_h}\le\sqrt{2W_b\eta}$: tilting during the
 brake cancels lateral moment only at a cost in $\eta$. Third, $\Lambda(\theta)-\Lambda(\theta_m)$ has the horizontal part
 $W_h(c)$, of norm at least $\gamma_X-c_1\eta-\sqrt{2W_b\eta}$, and the vertical part $-\eta$, so its norm is at least $\eta_0$
-whether $\eta$ is above or below $\eta_0$; and the linear map $\Lambda$ has norm $\sqrt{1+s^{*2}}$. The maximum-norm form of
-this bound is among the statements of Table~\ref{tab:lean}.
+whether $\eta$ is above or below $\eta_0$; and the linear map $\Lambda$ has norm $\sqrt{1+s^{*2}}$. This bound, and its form
+with depleting mass, are among the statements of Table~\ref{tab:lean}.
 
 For an 80-kg lander with a thrust range of 400 to 1000~N, $\delta=15$~deg, $\omega=0.4$~rad/s, $s^*=\delta/\omega$, and
 $t_f=7$~s, the lateral moment of the dive is $\gamma_X=0.087$~m, but $\eta_0=1.3\times10^{-5}$~m. For the case of
@@ -434,12 +434,13 @@ $\varepsilon=J_t/(mL)$ above the center of mass, the center of percussion, is no
 gimbal ($J_t$ is the transverse inertia and $L$ the distance from the pivot to the center of mass). This identity, which is
 machine-checked for constant mass, turns the problem into one with zero gimbal angle and a bounded angular acceleration for
 that point. With it, we proved nonconvexity of the landing set with upright touchdown at rest and $r_z\ge0$
-at four final times by computer-assisted certificates (Table~\ref{tab:tvc}). The functional $\Lambda_z$ is written exactly
+at five final times by computer-assisted certificates (Table~\ref{tab:tvc}). The functional $\Lambda_z$ is written exactly
 in terms of the horizontal tilt of the body, and pointwise inequalities give a quadratic upper bound on the gain of every
 competitor that has zero lateral data, as $\theta_m$ does; the torque limit enters through a multiplier. The bound is
 shown to lie below the gain of an explicit witness by a semidefinite program at 1~s and by a backward Riccati recursion
-at 2, 3, and 5~s. The margins were verified in exact rational and interval arithmetic by an independent implementation
-\cite{repo}. The assumptions are constant mass, an unlimited gimbal rate, a cone gimbal, and held
+at 2, 3, 5, and 7~s. The margins, and the localization bounds they rest on, were verified in exact rational and interval
+arithmetic by an independent implementation, and the analysis that reduces every competitor to those inequalities is
+machine-checked \cite{repo}. The assumptions are constant mass, an unlimited gimbal rate, a cone gimbal, and held
 roll, with the constants of an 80-kg lander. The certified distances are between $10^{-6}$ and $10^{-4}$~m, small for the
 reason given in Sec.~\ref{sec:size}.
 
@@ -451,12 +452,13 @@ Final time, s & Switch time, s & Class of trajectories & Distance from midpoint 
 1 & 0.25 & no tilt limit, altitude and glide slope & $\ge9.6\times10^{-6}$ \\
 2 & 0.5 & no tilt limit, altitude and glide slope & $\ge9.2\times10^{-5}$ \\
 3 & 0.5 & tilt limit of 30 or 80 deg, altitude & $\ge4.8\times10^{-5}$ \\
-5 & 0.5 & tilt limit of 30 or 80 deg, altitude & $\ge2.3\times10^{-6}$ \\\bottomrule
+5 & 0.5 & tilt limit of 30 or 80 deg, altitude & $\ge2.3\times10^{-6}$ \\
+7 & 0.5 & tilt limit of 30 or 80 deg, altitude & $\ge6.1\times10^{-5}$ \\\bottomrule
 \end{tabular}
 \end{table}
 
 \emph{What is not proved.} No certificate covers a gimbal-rate limit, depleting mass, or final times beyond those of
-Table~\ref{tab:tvc}; at 7~s the method fails by 4.8\%. For the realistic vehicle the statement that the landing set is not
+Table~\ref{tab:tvc}. For the realistic vehicle the statement that the landing set is not
 convex rests on numerical evidence.
 
 \emph{Numerical evidence.} Figure~\ref{fig:ring} shows an experiment on the gimbaled rigid-body model of an 80-kg lander
@@ -512,7 +514,7 @@ make the set of landable initial states convex, and a dive to one side followed 
 shows that the set is not convex, at every final time, under altitude and glide-slope constraints, with depleting mass, for
 upright touchdown, and for 6-DOF attitude kinematics. These statements are machine-checked. The proved gap is small for
 descents that begin in the air, and for a vehicle steered only by its gimbal the result is proved under simplifying
-assumptions at four final times and is otherwise numerical. Open problems are a certificate that accounts for a gimbal-rate
+assumptions at five final times and is otherwise numerical. Open problems are a certificate that accounts for a gimbal-rate
 limit and depleting mass, and a bound on the gap that is large enough to matter for short hops, where the numerical
 evidence shows a hole in the set of reachable landing points.
 

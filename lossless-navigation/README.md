@@ -13,9 +13,9 @@ the agents' working notes and the session transcript were removed on 2026-12-21;
 |---|---|
 | [`aiaa-2027-impossibility/`](aiaa-2027-impossibility/) | Paper 1: *Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent* (10 pages). |
 | [`aiaa-2027-algorithm/`](aiaa-2027-algorithm/) | Paper 2: *A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander* (11 pages). The planner is CoP-SOCP. |
-| [`lean/`](lean/) | The machine-checked proofs (Lake project `LcvxObstruction`), cited by both papers. `MODEL.md` maps each Lean definition to the mathematics. |
+| [`lean/`](lean/) | The machine-checked proofs (Lake project `LcvxObstruction`), cited by both papers: the impossibility theorems, the soundness of CoP-SOCP (`SOUNDNESS.md`), and the analysis behind the gimbal-only certificates (`TVC-REDUCTION.md`). `MODEL.md` maps each Lean definition to the mathematics. |
 | [`math/`](math/) | Long-form proofs: the impossibility theorems (`02`), the gimbal-only certificates (`06`, with the commands to re-verify them in `verify-tvc-report.md`), and the proof that every CoP-SOCP plan is flyable (`10`). |
-| [`numerics/`](numerics/) | The gimbal-only certificates and their exact-arithmetic re-verification (`proof-tvc/`, `verify-tvc/`), the reachable-set and effect-size studies, and the independent second reader's checks (`independent-check/`). |
+| [`numerics/`](numerics/) | The gimbal-only certificates and their exact-arithmetic re-verification (`proof-tvc/`, with the 7 s case in `proof-tvc/tf7/repaired/`; `verify-tvc/` and `verify-tvc-arb/`, which checks the localization bounds in interval arithmetic), the reachable-set and effect-size studies, and the independent second reader's checks (`independent-check/`). |
 | [`solver/`](solver/) | CoP-SOCP, the successive-convexification baseline, the scripts and results behind the algorithm paper and the hop-ring figure, and the tests. Benchmarks: [`solver/RESULTS-FLAT.md`](solver/RESULTS-FLAT.md). |
 | [`context/vehicle.md`](context/vehicle.md) | The vehicle constants the papers and numerics use (80 kg, 400 to 1000 N). The current flight values live in the `lander` repository. |
 
@@ -38,7 +38,7 @@ lake exe cache get
 lake build
 lake env lean Verify.lean
 ```
-Expected last line: `PASS: all 126 cited declarations exist and depend only on propext, Classical.choice, Quot.sound.`
+Expected last line: `PASS: all 138 cited declarations exist and depend only on propext, Classical.choice, Quot.sound.`
 
 **Gimbal-only certificates** (Python with numpy, scipy, mpmath, python-flint, casadi):
 ```bash
