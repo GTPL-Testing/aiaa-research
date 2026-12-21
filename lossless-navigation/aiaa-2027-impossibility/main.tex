@@ -437,23 +437,31 @@ that point. With it, we proved nonconvexity of the landing set with upright touc
 at five final times by computer-assisted certificates (Table~\ref{tab:tvc}). The functional $\Lambda_z$ is written exactly
 in terms of the horizontal tilt of the body, and pointwise inequalities give a quadratic upper bound on the gain of every
 competitor that has zero lateral data, as $\theta_m$ does; the torque limit enters through a multiplier. The bound is
-shown to lie below the gain of an explicit witness by a semidefinite program at 1~s and by a backward Riccati recursion
-at 2, 3, 5, and 7~s. The margins, and the localization bounds they rest on, were verified in exact rational and interval
+shown to lie below the gain of an explicit witness by a semidefinite program for the shortest final time and by a backward
+Riccati recursion for the other four. The margins, and the localization bounds they rest on, were verified in exact rational and interval
 arithmetic by an independent implementation, and the analysis that reduces every competitor to those inequalities is
 machine-checked \cite{repo}. The assumptions are constant mass, an unlimited gimbal rate, a cone gimbal, and held
-roll, with the constants of an 80-kg lander. The certified distances are between $10^{-6}$ and $10^{-4}$~m, small for the
-reason given in Sec.~\ref{sec:size}.
+roll, with the mass and thrust limits of an 80-kg lander. Under these assumptions the body enters only through
+$\varepsilon$, and the problem scales. If a trajectory is flyable for $\varepsilon$, then multiplying lengths by $\lambda$ and
+times by $\sqrt\lambda$ gives a trajectory with the same thrust, gimbal angle, and tilt that is flyable for
+$\lambda\varepsilon$. The two landing sets are linear images of each other, so nonconvexity at $t_f$ for one is nonconvexity at
+$\sqrt\lambda\,t_f$ for the other, and for $\lambda\le1$ a certified distance is reduced by no more than the factor $\lambda$.
+The certificates were computed for $\varepsilon=1.352$~m, an earlier estimate for this vehicle; Table~\ref{tab:tvc} also states
+what they prove for its corrected value, $\varepsilon=0.542$~m, for which $\lambda=0.401$. The certified distances are
+between $9\times10^{-7}$ and $4\times10^{-5}$~m, small for the reason given in Sec.~\ref{sec:size}.
 
 \begin{table}[t]\centering
 \caption{Certified nonconvexity when torque comes only from the gimbal (constant mass, unlimited gimbal rate)}\label{tab:tvc}
 \small
-\begin{tabular}{@{}llll@{}}\toprule
-Final time, s & Switch time, s & Class of trajectories & Distance from midpoint to landing set, m \\\midrule
-1 & 0.25 & no tilt limit, altitude and glide slope & $\ge9.6\times10^{-6}$ \\
-2 & 0.5 & no tilt limit, altitude and glide slope & $\ge9.2\times10^{-5}$ \\
-3 & 0.5 & tilt limit of 30 or 80 deg, altitude & $\ge4.8\times10^{-5}$ \\
-5 & 0.5 & tilt limit of 30 or 80 deg, altitude & $\ge2.3\times10^{-6}$ \\
-7 & 0.5 & tilt limit of 30 or 80 deg, altitude & $\ge6.1\times10^{-5}$ \\\bottomrule
+\begin{tabular}{@{}lllll@{}}\toprule
+\multicolumn{2}{@{}c}{Final time, s} & & & Distance from midpoint to \\\cmidrule(r){1-2}
+$\varepsilon=1.352$ m & $\varepsilon=0.542$ m & Switch time, s\textsuperscript{a} & Class of trajectories & landing set\textsuperscript{a} \\\midrule
+1 & 0.63 & 0.16 & no tilt limit, altitude and glide slope & $\ge3.8\times10^{-6}$ \\
+2 & 1.27 & 0.32 & no tilt limit, altitude and glide slope & $\ge3.6\times10^{-5}$ \\
+3 & 1.90 & 0.32 & tilt limit of 30 or 80 deg, altitude & $\ge1.9\times10^{-5}$ \\
+5 & 3.17 & 0.32 & tilt limit of 30 or 80 deg, altitude & $\ge9.2\times10^{-7}$ \\
+7 & 4.43 & 0.32 & tilt limit of 30 or 80 deg, altitude & $\ge2.4\times10^{-5}$ \\\bottomrule
+\multicolumn{5}{@{}l}{\footnotesize\textsuperscript{a}For $\varepsilon=0.542$~m. The distance is the Euclidean norm of $(r_0,v_0)$ in SI units.}
 \end{tabular}
 \end{table}
 

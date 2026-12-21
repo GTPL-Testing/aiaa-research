@@ -13,3 +13,5 @@ VT=../verify-tvc; T7=../proof-tvc/tf7
 cat remainder_arb.out
 ( for d in $T7/repaired/verify $T7/verify; do for c in 80 30; do $PY -I dstar_arb.py $d 7.0 $c; done; done ) > dstar_tf7.out
 cat dstar_tf7.out
+( cd ../proof-tvc && $PY ../verify-tvc-arb/scaling.py ) > scaling.out   # the same theorems for the corrected vehicle (math/06 Lemma S)
+cat scaling.out

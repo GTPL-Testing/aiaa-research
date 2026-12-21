@@ -5,6 +5,33 @@ Numerics: `numerics/proof-tvc/` (own venv; single-threaded). Companion Lean list
 
 ---
 
+> **Vehicle constants (2026-12-21).** Every certificate below was computed with J_t = 63.6 kg m² and L = 0.589 m, so ε = 1.352 m. The
+> corrected vehicle has J_t = 25.10 kg m², L = 0.580 m, ε = 0.542 m (`context/vehicle.md` section 1). The theorems carry over by
+> the exact scaling of Lemma S; the final times and distances for the corrected vehicle are in the table there. "GTPL wet constants"
+> in the rest of this file means the values the certificates were computed with. Numerics without a certificate (sections 5.3 and 5.6)
+> are for those constants only.
+
+**Lemma S (scaling).** Take the model of §1 with R0 (ω₃ ≡ 0), and let λ > 0, c = √λ. If (r, b, T, μ) lands from (r₀, v₀) in time t_f for the
+offset ε, then r'(t) = λ r(t/c), b'(t) = b(t/c), T'(t) = T(t/c), μ'(t) = μ(t/c) lands from (λ r₀, c v₀) in time c t_f for the offset λε. Hence
+F'(c t_f) = {(λ r₀, c v₀) : (r₀, v₀) ∈ F(t_f)}, with or without the constraints r_z ≥ 0, glide slope and tilt cap, and one set is convex if and only if the
+other is. If λ ≤ 1 and dist(θ_m, F(t_f)) ≥ d, then dist(θ'_m, F'(c t_f)) ≥ λ d.
+*Proof.* r̈' = r̈ (λ/c² = 1), so the force balance holds with the same u and g₀. In Lemma 2.1, ε' ∇ḃ' = λε c⁻² ∇ḃ = ε∇ḃ = −q, so the torque balance holds with the same
+q. Boundary conditions, thrust range, gimbal cone, tilt and r_z/|r_h| are unchanged. The map (r₀, v₀) ↦ (λ r₀, c v₀) is linear and invertible, and for λ ≤ 1,
+|(λ δr, c δv)| ≥ λ |(δr, δv)| because c ≥ λ. ∎ (R1 does not scale: the roll torque adds the time scale τ_r/J_a.)
+
+Transferred to the corrected vehicle (m = 79.88 kg, λ = 0.4008, c = 0.6331; `numerics/verify-tvc-arb/scaling.py`, which also recomputes each witness gain at the new
+constants as a check):
+
+| certified t_f, s* (s) | t_f, s* for the corrected vehicle (s) | class | distance ≥ (m) |
+|---|---|---|---|
+| 1, 0.25 | 0.633, 0.158 | uncapped | 3.8e-6 |
+| 2, 0.5 | 1.266, 0.317 | uncapped | 3.6e-5 |
+| 3, 0.5 | 1.899, 0.317 | tilt cap 30° or 80° | 1.9e-5 |
+| 5, 0.5 | 3.165, 0.317 | tilt cap 30° or 80° | 9.2e-7 |
+| 7, 0.5 | 4.431, 0.317 | tilt cap 30° or 80° | 2.4e-5 |
+
+---
+
 ## 0. Verdict
 
 | # | Statement | Status |
