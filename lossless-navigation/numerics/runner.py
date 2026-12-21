@@ -44,7 +44,7 @@ _POOL = None
 
 
 def pool():
-    """Compute budget (comms/PROTOCOL.md): <= 2 workers by default; override with NUMERICS_WORKERS."""
+    """Compute budget: <= 2 workers by default; override with NUMERICS_WORKERS."""
     global _POOL
     if _POOL is None:
         _POOL = ProcessPoolExecutor(max_workers=int(os.environ.get("NUMERICS_WORKERS", "2")))

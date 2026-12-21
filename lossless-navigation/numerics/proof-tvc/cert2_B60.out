@@ -2,9 +2,9 @@
   localization (Lemma 4.0): {'E0': 0.0004528830631173328, 'PenE': 0.0005373479488484017, 'c_abs': 0.1571884398406784, 'vmax': 0.3395036247768478, 'phimax': 0.06025338922075012, 'v_late_max': 0.3395036247768478, 'phi_late_max': 0.06025338922075012}
     solver objective 7.38745e-05
 Traceback (most recent call last):
-  File "/Users/aneesh/Documents/GitHub/GTPL/lcvx-5dof-research/numerics/proof-tvc/certificate2.py", line 195, in <module>
+  File "~/Documents/GitHub/GTPL/lcvx-5dof-research/numerics/proof-tvc/certificate2.py", line 195, in <module>
     mt = moment_term(D, rho); U = c['val']+mt
-  File "/Users/aneesh/Documents/GitHub/GTPL/lcvx-5dof-research/numerics/proof-tvc/certificate2.py", line 164, in moment_term
+  File "~/Documents/GitHub/GTPL/lcvx-5dof-research/numerics/proof-tvc/certificate2.py", line 164, in moment_term
     return moment_term_bathtub(D, rho, d)
            ^^^^^^^^^^^^^^^^^^^
 NameError: name 'moment_term_bathtub' is not defined

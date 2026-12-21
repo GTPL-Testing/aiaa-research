@@ -1,5 +1,5 @@
 localization: {'lat_fac': 1.0, 'E0': 0.02273, 'PenE': 0.04547, 'c_abs': 0.5, 'vmax': 1.13976, 'phimax': 0.36311, 'v_late_max': 1.13976, 'phi_late_max': 0.36311}
-/Users/aneesh/Documents/GitHub/GTPL/lcvx-5dof-research/numerics/proof-tvc/certificate2.py:171: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+~/Documents/GitHub/GTPL/lcvx-5dof-research/numerics/proof-tvc/certificate2.py:171: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   else: prob.solve(solver=solver, verbose=os.environ.get("VERB","0")=="1")
     solver objective 2.39171e-03
 coarse (no-floor) SDP value 2.40466e-03

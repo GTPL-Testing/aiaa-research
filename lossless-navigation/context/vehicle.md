@@ -1,7 +1,7 @@
 # GTPL lander: vehicle and guidance-stack context for 5DOF/6DOF LCvx research
 
 Scope: everything relevant to powered-descent guidance, read from the sibling GTPL repos (read-only).
-Paths are relative to `/Users/aneesh/Documents/GitHub/GTPL/`. Citations are `path:line`.
+Paths are relative to `~/Documents/GitHub/GTPL/`. Citations are `path:line`.
 Derived numbers (not in source) are marked **[derived]** with assumptions stated.
 Coordinates: body +Z is the thrust axis (up through the nose), engine/gimbal at the bottom (-Z). World +Z is up.
 

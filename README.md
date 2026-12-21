@@ -14,15 +14,14 @@ Inside `lossless-navigation/`:
 |---|---|---|
 | [`aiaa-2027-impossibility/`](lossless-navigation/aiaa-2027-impossibility) | AIAA Regional Student Conference paper 1: *Lossless Convexification Is Impossible for Attitude-Rate-Limited Powered Descent*. No convex program of the LCvx kind can be exact for 5-DOF or 6-DOF descent once the thrust direction is tied to a body that turns at a finite rate. Proved and machine-checked in Lean. | Draft, 10 of 11 pages |
 | [`aiaa-2027-algorithm/`](lossless-navigation/aiaa-2027-algorithm) | AIAA Regional Student Conference paper 2: *A Sound Single Convex Program for Powered-Descent Guidance of a Gimbaled Lander*. Our planner (CoP-SOCP): one SOCP whose plans are all flyable, about 30 times faster than successive convexification, giving up completeness. | Draft, 11 of 11 pages |
-| [`paper/`](lossless-navigation/paper) | The comprehensive 49-page paper behind both. | Reference |
-| `lean/`, `numerics/`, `solver/`, `math/` | Lean proofs, certificates and numerics, the planner and benchmarks, written-out proofs. | Research workspace |
+| `lean/`, `math/`, `numerics/`, `solver/` | What the two papers cite: Lean proofs, written-out proofs, certificates and numerics, the planner with its benchmarks. Nothing else is kept. | Supporting material |
 
 ## The two AIAA student-conference papers
 
 Target: the AIAA Region II Student Conference (Georgia Tech's region), 5 to 6 April 2027 at Mississippi State University.
 Abstracts are due in January 2027 and final papers in February 2027; check the Region II call for papers for exact dates.
 
-The two papers are standalone: neither cites the other or the comprehensive paper. Each cites only this repository, for
+The two papers are standalone: neither cites the other. Each cites only this repository, for
 the Lean sources, certificates and software. They do not contradict each other: the first proves that no convex program
 is *exact* (feasible at exactly the landings that exist); the second gives a program that is *sound but not exact*
 (everything it returns is flyable, and it refuses some landings that exist). Do not describe the second as
@@ -75,7 +74,7 @@ Sources: [Regional Student Conference rules (PDF)](https://aiaa.org/wp-content/u
 3. **Check everything you sign.** For the algorithm paper: work through the proof (Sec. VI; long form in
    `lossless-navigation/math/10-landing-proof.md`), run `lossless-navigation/solver/tests`, and rerun
    `solver/scripts/example_landing.py` and `replay_flat.py`. For the impossibility paper: work through Secs. IV and V, build
-   the Lean project (`lossless-navigation/lean/LcvxObstruction`, commands in `lossless-navigation/AUDIT-2026-11.md`) and run
+   the Lean project (`lossless-navigation/lean/LcvxObstruction`, commands in `lossless-navigation/README.md`) and run
    `lossless-navigation/numerics/independent-check/c2_bstar_delta80.py`.
 4. **Name the independent reviewer only with permission.** The impossibility paper's Acknowledgments has a placeholder for the
    person who found the missing condition in Theorem 2.

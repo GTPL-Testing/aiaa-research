@@ -1,6 +1,6 @@
 # 10. The landing algorithm: statement and proof
 
-This note proves that the landing algorithm of [`LANDING-ALGORITHM.md`](../LANDING-ALGORITHM.md) (planner F,
+This note proves that the landing algorithm of [`LANDING-ALGORITHM.md`](https://github.com/Propulsive-Landers-GT/lander/blob/main/gnc/guidance/python/LANDING-ALGORITHM.md) (planner F,
 `solver/gtpl_guidance/fcg.py`) returns only trajectories the vehicle model can fly. It is self-contained: every step
 is elementary, and each lemma lists the test that checks it numerically.
 
@@ -245,7 +245,7 @@ of (r₀, v₀, variables) is convex and its projection onto (r₀, v₀) is con
 cannot equal a nonconvex one. ∎
 
 The landable set of our vehicle is not convex (Theorems A and B\* of `math/02`, machine-checked for the rate-limited
-model; reproduced numerically on this model in `AUDIT-2026-11.md` §2). So (P) must refuse some landings that exist.
+model; reproduced numerically on this model in the November 2026 audit (in git history)). So (P) must refuse some landings that exist.
 Where the loss comes from:
 
 - (R2), (R7) bound the thrust from below by its vertical part, so (P) never plans to shed thrust by tilting.

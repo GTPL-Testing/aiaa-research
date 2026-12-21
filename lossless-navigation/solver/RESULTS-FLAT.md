@@ -1,13 +1,13 @@
 # Results: the landing algorithm (planner F) against successive convexification and planner B
 
-Generated 2026-11-10. The algorithm is described in [`../LANDING-ALGORITHM.md`](../LANDING-ALGORITHM.md) and proved
+Generated 2026-11-10. The algorithm is described in [`LANDING-ALGORITHM.md`](https://github.com/Propulsive-Landers-GT/lander/blob/main/gnc/guidance/python/LANDING-ALGORITHM.md) and proved
 sound in [`../math/10-landing-proof.md`](../math/10-landing-proof.md). Here it is called **F**. It is compared with
 
-- **S**: standard 6-DoF successive convexification (`gtpl_guidance/scvx6dof.py`, unchanged from RESULTS-SCVX.md),
+- **S**: standard 6-DoF successive convexification (`gtpl_guidance/scvx6dof.py`, unchanged from the earlier SCvx study),
 - **B**: attitude-aware convex guidance (`gtpl_guidance/aacg.py`, unchanged).
 
 All three use the same vehicle, planning limits (throttle 440 to 920 N, gimbal 10°, tilt 20°, glide slope 10° in the
-air and none for hops), plant, tracker, disturbances, cases and random seeds as RESULTS.md and RESULTS-SCVX.md. B and
+air and none for hops), plant, tracker, disturbances, cases and random seeds as the earlier planner-B and SCvx studies. B and
 S were re-run on this machine alongside F (4 cores, 3 or 4 jobs at a time, single-threaded BLAS). Solver times are
 Clarabel's own.
 
@@ -394,7 +394,7 @@ plan was kept. Highest planned rates over all replans, including rejected ones: 
 
 ## 8. The relaxation-based single convex program on the same cases
 
-The construction audited in `../AUDIT-2026-11.md` §3: keep the LCvx thrust relaxation and add the start attitude, the
+The construction audited in November 2026 (audit in git history): keep the LCvx thrust relaxation and add the start attitude, the
 upright landing and conservative rate limits as convex constraints on the thrust vector (`scripts/audit_single_convex.py`).
 
 | scenario | cases | program feasible | of those, relaxation tight | infeasible cases: extra flight time needed [s] median / max | fuel vs planner F where both feasible | planner F feasible |

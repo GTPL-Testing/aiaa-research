@@ -1,7 +1,7 @@
 # numerics/ — numerical evidence for the 5DOF LCvx impossibility question
 
 Owner: [numerics]. Environment: `numerics/.venv` (Python 3.14, numpy, scipy, matplotlib, cvxpy with CLARABEL/ECOS,
-casadi 3.8 with ipopt). Compute budget (comms/PROTOCOL.md): `runner.py` uses 2 worker processes by default
+casadi 3.8 with ipopt). `runner.py` uses 2 worker processes by default
 (`NUMERICS_WORKERS`) and sets BLAS threads to 1.
 
 Tasks 3 and 4 of the brief (3DOF-LCvx attitude-rate demand statistics, 5DOF-aware guidance prototypes) were
@@ -78,21 +78,6 @@ Tasks 3 and 4 of the brief (3DOF-LCvx attitude-rate demand statistics, 5DOF-awar
 - **Tilt cap, long horizon** (`s3_longcap.py`): pure dive with a 30° cap. The 3D Pvr − Pv gap is 0.69 / 0.50 / 0.106 m/s at tf = 8 / 12 / 20, against 0.70 / 0.80 / 0.82 planar.
   At tf = 20 the Pvr optimizer cones through 359° of azimuth. So the coning fill is real but partial.
 
-### 4. Candidate convexification test: degree-2 Shor lift CSD2 from [redteam-lift] (`c1_csd2_check.py`, `c2_polish.py`, `c3_case12.py`, `c4_case12_sdp.py`)
-- Their SDP (`redteam-lift/sdp_clean.py`, unchanged) was compared with my NLP on the identical discretization (fixed thrust, tent attitude) over 22 instances.
-- **21/22 are exact** to SDP tolerance. This covers all GTPL-realistic above-ground targets, N up to 40 and ω up to 90°/s. One apparent gap turned out to be a missed NLP optimum, which polishing from the SDP rank-3 factor fixed.
-- **Case 12** (a near-dent target) is lossy:
-  - SDP 0.0275287 (Clarabel at tol 1e-10, constraint violation 9e-14; SCS agrees). The optimum is **rank 4**, with eigenvalue 0.078.
-  - The best genuine NLP over 480 restarts is 0.0282306, a 2.5% gap. Conjecture CSD2 is false in general, although the lift still works as an a-posteriori certificate.
-
-- Small-N analog (`c5_smallN.py`):
-  - N = 3 and 4 show no gap. Rank-4 SDP optima appear there, but the optimal faces are degenerate.
-  - N = 5 with a1 = 11 shows gaps of 5–15%, e.g. j=105: SDP 0.3241 against 3D 0.3813.
-- Lasserre certificate (`c6_lasserre_sparse.py`), using a sparse order-2 relaxation:
-  - It gives 0.337–0.354, above the Gram value. This is numerical only; SCS reports "optimal_inaccurate".
-  - Clarabel fails because there is no Slater point. The safe dual bound is too weak.
-  - So L-SD2 is broken **numerically, not yet certified**. MOSEK or facial reduction would be needed to certify it.
-
 ## Files
 | file | purpose |
 |---|---|
@@ -105,8 +90,10 @@ Tasks 3 and 4 of the brief (3DOF-LCvx attitude-rate demand statistics, 5DOF-awar
 | s3_longcap.py | long-horizon tilt-cap coning test |
 | s4_faces.py | scan of R_π-invariant vertical faces of F^X for the largest gap |
 | d1_landing_set.py, s5_annulus.py, plot_annulus.py | lateral landing set L for fixed (r0,v0); hop-data annulus |
-| c1_csd2_check.py, c2_polish.py, c3_case12.py, c4_case12_sdp.py, c5_smallN.py, c6_lasserre_sparse.py(+_fast) | test of the degree-2 Shor lift (CSD2), small-N analog, sparse Lasserre certificate attempt |
 | results/ | json/png outputs |
+| proof-tvc/, verify-tvc/ | The pure-TVC certificates of the impossibility paper (Table 3) and their independent exact-arithmetic re-verification. |
+| adversary-6dof/ | The full 6-DOF gimbal-torque model `m3tvc.py`, which `verify-tvc/witness_check.py` uses. |
+| independent-check/ | The second reader's check of the impossibility proofs and of the landing-algorithm proof, cited in both papers. |
 
 Caveats: multistart NLP cannot certify global optima. Every reported distance is an upper bound (inner discretization),
 and "no gap found" is weak evidence. The underground-witness issue (math/00 P_u starts below ground for GTPL, @adversary)
