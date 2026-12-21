@@ -174,7 +174,7 @@ CASES = {   # name: (tf, s*, gimbal, roll, class cap deg, consumed table, xi, ze
     "tf1_cone_R0_N60":  (1, Fr(1, 4), 'cone', False, None, os.path.join(VT, "theirs_cone_60_roll0.npz"), F10, F10),
     "tf1_box_R0_N60":   (1, Fr(1, 4), 'box', False, None, os.path.join(VT, "theirs_box_60_roll0.npz"), F10, F10),
     "tf1_cone_R1_N120": (1, Fr(1, 4), 'cone', True, None, os.path.join(VT, "theirs_cone_120_roll1.npz"), F10, F10),
-    "tf2_none":   (2, Fr(1, 2), 'cone', False, None, os.path.join(VT, "theirs_riccati_2.0.npz"), F15, F15),
+    "tf2_none":   (2, Fr(1, 2), 'cone', False, None, os.path.join(VT, "theirs_riccati_2.0_none.npz"), F15, F15),
     "tf3_cap80":  (3, Fr(1, 2), 'cone', False, 80, os.path.join(VT, "theirs_riccati_3.0_80.npz"), F15, F15),
     "tf3_cap30":  (3, Fr(1, 2), 'cone', False, 30, os.path.join(VT, "theirs_riccati_3.0_30.npz"), F15, F15),
     "tf5_cap80":  (5, Fr(1, 2), 'cone', False, 80, os.path.join(VT, "theirs_riccati_5.0_80.npz"), F15, F15),

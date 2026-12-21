@@ -7,7 +7,7 @@ VSS_LIP=0 $PY -I loc_arb.py tf7_cap80 tf7_cap30 > loc_arb_tf7_noLip.out   # same
 $PY -I loc_arb.py tf7rep_cap80 tf7rep_cap30 > loc_arb_tf7rep.out           # repaired tf7 tables (needs tf7/repaired run)
 grep "^\[\|RESULT" loc_arb_all.out loc_arb_tf7rep.out
 VT=../verify-tvc; T7=../proof-tvc/tf7
-( $PY -I remainder_arb.py $VT/theirs_riccati_2.0.npz 2 none
+( $PY -I remainder_arb.py $VT/theirs_riccati_2.0_none.npz 2 none
   for t in 3 5; do for c in 80 30; do $PY -I remainder_arb.py $VT/theirs_riccati_$t.0_$c.npz $t $c; done; done
   for c in 80 30; do $PY -I remainder_arb.py $T7/verify/theirs_riccati_7.0_$c.npz 7 $c; $PY -I remainder_arb.py $T7/repaired/verify/theirs_riccati_7.0_$c.npz 7 $c; done ) > remainder_arb.out
 cat remainder_arb.out
