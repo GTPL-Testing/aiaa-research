@@ -17,6 +17,7 @@ the agents' working notes and the session transcript were removed on 2026-12-21;
 | [`math/`](math/) | Long-form proofs: the impossibility theorems (`02`), the gimbal-only certificates (`06`, with the commands to re-verify them in `verify-tvc-report.md`), and the proof that every CoP-SOCP plan is flyable (`10`). |
 | [`numerics/`](numerics/) | The gimbal-only certificates and their exact-arithmetic re-verification (`proof-tvc/`, with the 7 s case in `proof-tvc/tf7/repaired/`; `verify-tvc/` and `verify-tvc-arb/`, which checks the localization bounds in interval arithmetic), the reachable-set and effect-size studies, and the independent second reader's checks (`independent-check/`). |
 | [`solver/`](solver/) | CoP-SOCP, the successive-convexification baseline, the scripts and results behind the algorithm paper and the hop-ring figure, and the tests. Benchmarks: [`solver/RESULTS-FLAT.md`](solver/RESULTS-FLAT.md). |
+| [`simulations/`](simulations/) | Four flights from the papers in 3D: open `simulations/index.html` in a browser. |
 | [`context/vehicle.md`](context/vehicle.md) | The vehicle constants the papers and numerics use (80 kg, 400 to 1000 N). The current flight values live in the `lander` repository. |
 
 ## Building the papers
