@@ -1,4 +1,4 @@
-"""Follow-up to audit_hop_ring.py: is 'no plan straight back down' at v0z = 6.3 m/s an artefact of symmetric starts?
+"""Follow-up to audit_hop_ring.py: is 'no plan straight back down' at v0z = 6.44 m/s an artefact of symmetric starts?
 
 For d = 0 the 3DOF and planner-B guesses have no lateral motion, and a symmetric start can leave IPOPT at a symmetric
 infeasible point. This script retries the d = 0 cell from ASYMMETRIC starts: the flyable solutions found for d = 1, 2
@@ -26,7 +26,7 @@ def main():
     veh, cfg = default_vehicle(), default_config(glide_slope=None)
     rng = np.random.default_rng(0)
     out = []
-    for v0z in (6.3, 6.25):
+    for v0z in (6.44, 6.42):
         r0, v0 = np.array([0, 0, 1.5]), np.array([0, 0, v0z])
         starts = []
         for d in (1.0, 2.0, 3.0):

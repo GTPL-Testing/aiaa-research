@@ -1,114 +1,78 @@
 [
  {
-  "v0z": 6.0,
-  "d": 0.0,
-  "relax3": "optimal",
-  "B": "certified-inner",
-  "D_feasible": true,
-  "D_fuel": 1.4917694945925888,
-  "F_feasible": false
- },
- {
-  "v0z": 6.0,
-  "d": 1.0,
-  "relax3": "optimal",
-  "B": "certified-inner",
-  "D_feasible": true,
-  "D_fuel": 1.4943721295879726,
-  "F_feasible": false
- },
- {
-  "v0z": 6.0,
-  "d": 2.0,
-  "relax3": "optimal",
-  "B": "certified-inner",
-  "D_feasible": true,
-  "D_fuel": 1.5028271198919043,
-  "F_feasible": false
- },
- {
-  "v0z": 6.0,
-  "d": 3.0,
-  "relax3": "optimal",
-  "B": "certified-inner",
-  "D_feasible": true,
-  "D_fuel": 1.5189366678387017,
-  "F_feasible": false
- },
- {
-  "v0z": 6.1,
+  "v0z": 6.36,
   "d": 0.0,
   "relax3": "optimal",
   "B": "infeasible-best-effort",
   "D_feasible": true,
-  "D_fuel": 1.4892406608811228,
+  "D_fuel": 1.5023989771680988,
   "F_feasible": false
  },
  {
-  "v0z": 6.1,
+  "v0z": 6.36,
   "d": 1.0,
   "relax3": "optimal",
   "B": "certified-inner",
   "D_feasible": true,
-  "D_fuel": 1.4901871036009595,
+  "D_fuel": 1.4989200151291726,
   "F_feasible": false
  },
  {
-  "v0z": 6.1,
+  "v0z": 6.36,
   "d": 2.0,
   "relax3": "optimal",
   "B": "certified-inner",
   "D_feasible": true,
-  "D_fuel": 1.4987614922200976,
+  "D_fuel": 1.4981533214123743,
   "F_feasible": false
  },
  {
-  "v0z": 6.1,
+  "v0z": 6.36,
   "d": 3.0,
   "relax3": "optimal",
   "B": "certified-inner",
   "D_feasible": true,
-  "D_fuel": 1.515634775517313,
+  "D_fuel": 1.5022022786306053,
   "F_feasible": false
  },
  {
-  "v0z": 6.2,
+  "v0z": 6.4,
   "d": 0.0,
   "relax3": "optimal",
   "B": "infeasible-best-effort",
   "D_feasible": true,
-  "D_fuel": 1.4912758416656402,
+  "D_fuel": 1.5118416550615592,
   "F_feasible": false
  },
  {
-  "v0z": 6.2,
+  "v0z": 6.4,
   "d": 1.0,
   "relax3": "optimal",
   "B": "certified-inner",
   "D_feasible": true,
-  "D_fuel": 1.491302549657533,
+  "D_fuel": 1.503093077401445,
   "F_feasible": false
  },
  {
-  "v0z": 6.2,
+  "v0z": 6.4,
   "d": 2.0,
   "relax3": "optimal",
   "B": "certified-inner",
   "D_feasible": true,
-  "D_fuel": 1.4979503414816975,
+  "D_fuel": 1.5008089411850847,
   "F_feasible": false
  },
  {
-  "v0z": 6.2,
+  "v0z": 6.4,
   "d": 3.0,
   "relax3": "optimal",
   "B": "certified-inner",
   "D_feasible": true,
-  "D_fuel": 1.514582422361812,
+  "D_fuel": 1.503969758453195,
   "F_feasible": false
  },
  {
-  "v0z": 6.3,
+  "v0z": 6.44,
   "d": 0.0,
   "relax3": "optimal",
   "B": "infeasible-best-effort",
@@ -117,34 +81,34 @@
   "F_feasible": false
  },
  {
-  "v0z": 6.3,
+  "v0z": 6.44,
   "d": 1.0,
   "relax3": "optimal",
-  "B": "infeasible-best-effort",
+  "B": "certified-inner",
   "D_feasible": true,
-  "D_fuel": 1.5057541428772652,
+  "D_fuel": 1.5085510044487762,
   "F_feasible": false
  },
  {
-  "v0z": 6.3,
+  "v0z": 6.44,
   "d": 2.0,
   "relax3": "optimal",
   "B": "certified-inner",
   "D_feasible": true,
-  "D_fuel": 1.5027673066622356,
+  "D_fuel": 1.5040373658523833,
   "F_feasible": false
  },
  {
-  "v0z": 6.3,
+  "v0z": 6.44,
   "d": 3.0,
   "relax3": "optimal",
-  "B": "infeasible-best-effort",
+  "B": "certified-inner",
   "D_feasible": true,
-  "D_fuel": 1.5192057777306758,
+  "D_fuel": 1.506555132300619,
   "F_feasible": false
  },
  {
-  "v0z": 6.4,
+  "v0z": 6.48,
   "d": 0.0,
   "relax3": "optimal",
   "B": "infeasible-best-effort",
@@ -153,7 +117,43 @@
   "F_feasible": false
  },
  {
-  "v0z": 6.4,
+  "v0z": 6.48,
+  "d": 1.0,
+  "relax3": "optimal",
+  "B": "certified-inner",
+  "D_feasible": true,
+  "D_fuel": 1.5258294488915851,
+  "F_feasible": false
+ },
+ {
+  "v0z": 6.48,
+  "d": 2.0,
+  "relax3": "optimal",
+  "B": "certified-inner",
+  "D_feasible": true,
+  "D_fuel": 1.5087358981143524,
+  "F_feasible": false
+ },
+ {
+  "v0z": 6.48,
+  "d": 3.0,
+  "relax3": "optimal",
+  "B": "certified-inner",
+  "D_feasible": true,
+  "D_fuel": 1.51270795388767,
+  "F_feasible": false
+ },
+ {
+  "v0z": 6.52,
+  "d": 0.0,
+  "relax3": "optimal",
+  "B": "infeasible-best-effort",
+  "D_feasible": false,
+  "D_fuel": null,
+  "F_feasible": false
+ },
+ {
+  "v0z": 6.52,
   "d": 1.0,
   "relax3": "optimal",
   "B": "infeasible-best-effort",
@@ -162,7 +162,7 @@
   "F_feasible": false
  },
  {
-  "v0z": 6.4,
+  "v0z": 6.52,
   "d": 2.0,
   "relax3": "optimal",
   "B": "infeasible-best-effort",
@@ -171,7 +171,7 @@
   "F_feasible": false
  },
  {
-  "v0z": 6.4,
+  "v0z": 6.52,
   "d": 3.0,
   "relax3": "optimal",
   "B": "infeasible-best-effort",

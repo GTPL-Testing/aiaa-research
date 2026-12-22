@@ -1,6 +1,6 @@
 [
  {
-  "v0z": 6.3,
+  "v0z": 6.44,
   "n_starts": 9,
   "feasible": false,
   "runs": [
@@ -12,7 +12,7 @@
    {
     "name": "from d=1 perturbed",
     "ok": false,
-    "status": "Infeasible_Problem_Detected"
+    "status": "Maximum_Iterations_Exceeded"
    },
    {
     "name": "from d=1 raw",
@@ -52,39 +52,39 @@
   ]
  },
  {
-  "v0z": 6.25,
+  "v0z": 6.42,
   "n_starts": 9,
-  "feasible": true,
+  "feasible": false,
   "runs": [
    {
     "name": "from d=1",
-    "ok": true,
-    "status": "Solve_Succeeded"
+    "ok": false,
+    "status": "Infeasible_Problem_Detected"
    },
    {
     "name": "from d=1 perturbed",
-    "ok": true,
-    "status": "Solve_Succeeded"
+    "ok": false,
+    "status": "Infeasible_Problem_Detected"
    },
    {
     "name": "from d=1 raw",
-    "ok": true,
-    "status": "Solve_Succeeded"
+    "ok": false,
+    "status": "Infeasible_Problem_Detected"
    },
    {
     "name": "from d=2",
-    "ok": true,
-    "status": "Solve_Succeeded"
+    "ok": false,
+    "status": "Infeasible_Problem_Detected"
    },
    {
     "name": "from d=2 perturbed",
-    "ok": true,
-    "status": "Solve_Succeeded"
+    "ok": false,
+    "status": "Infeasible_Problem_Detected"
    },
    {
     "name": "from d=2 raw",
-    "ok": true,
-    "status": "Solve_Succeeded"
+    "ok": false,
+    "status": "Infeasible_Problem_Detected"
    },
    {
     "name": "from d=3",
