@@ -472,12 +472,13 @@ convex rests on numerical evidence.
 \emph{Numerical evidence.} Figure~\ref{fig:ring} shows an experiment on the gimbaled rigid-body model of an 80-kg lander
 with conservative planning limits: thrust between 440 and 920~N, a 10-deg gimbal cone, a 20-deg tilt limit, and no glide
 slope. The vehicle leaves a point 1.5~m above the pad moving straight up and must come to rest at the same height 4~s later.
-Landings were sought with a nonconvex solver \cite{ipopt} from several initial guesses. Launched at 6.3~m/s, the vehicle can
-land 1, 2, or 3~m away, but no landing on the launch point was found, from symmetric guesses or from nine asymmetric ones
-built from the off-axis solutions. A vehicle that is rising too fast for the time allowed must shed vertical impulse; with a
+Landings were sought with a nonconvex solver \cite{ipopt} from several initial guesses. At 6.40~m/s every target tried can be
+reached, and at 6.52~m/s none was. In between, launched at 6.44 or 6.48~m/s, the vehicle can
+land 1, 2, or 3~m away, but no landing on the launch point was found, from symmetric guesses or, at 6.44~m/s, from nine asymmetric
+ones built from the off-axis solutions. A vehicle that is rising too fast for the time allowed must shed vertical impulse; with a
 minimum throttle it can do so only by tilting, and tilting carries it sideways. The reachable landing points form a ring, and
 the set of landable data, which contains the data for a landing 1~m to either side but not their average, is not convex. The
-3-DOF relaxation, a complete convex program, reports an optimal solution in all 20 cells of Fig.~\ref{fig:ring}, including the five in which no
+3-DOF relaxation, a complete convex program, reports an optimal solution in all 20 cells of Fig.~\ref{fig:ring}, including the six in which no
 landing was found, which is the failure that Theorem~\ref{thm:A} predicts for a complete program. That no landing was found
 is evidence, not a proof of infeasibility.
 
@@ -503,9 +504,9 @@ thrust, so the body axis is the direction of $\ddot y+g_0\ez$, and the attitude,
 algebraic functions of $y$ and its first four derivatives. Planning $y$ as a spline makes the dynamics and the boundary
 conditions linear, and the actuator limits can be imposed as second-order cone restrictions on the control points of the
 spline that imply the true limits at every instant. The result is one second-order cone program, each feasible point of
-which is a trajectory of the rigid-body model within its throttle, gimbal-angle, and tilt limits \cite{repo}. On the cases we studied it gives up about 0.1\% of
-fuel and at most 0.4~s of minimum flight time. In the experiment of Fig.~\ref{fig:ring} it is infeasible in all 20
-cells: it never reports a landing that does not exist, and at this final time it also gives up the 15 that do.
+which is a trajectory of the rigid-body model within its throttle, gimbal-angle, and tilt limits \cite{repo}. On the cases we studied it gives up less than 0.1\% of
+fuel on average and at most 0.34~s of minimum flight time. In the experiment of Fig.~\ref{fig:ring} it is infeasible in all 20
+cells: it never reports a landing that does not exist, and at this final time it also gives up the 14 that do.
 
 \emph{Completeness without soundness.} A relaxation such as 3-DOF LCvx with added attitude constraints is complete, and it
 is useful as a bound and as an initial guess. Its solutions must be checked, because it is feasible on the whole convex hull
