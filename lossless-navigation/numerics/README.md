@@ -24,7 +24,8 @@ Tasks 3 and 4 of the brief (3DOF-LCvx attitude-rate demand statistics, 5DOF-awar
   - **MT**: tilt-angle-rate-only variant. The polar angle of b is ω-Lipschitz and the azimuth is free.
 - `runner.py`: process-pool multistart with streaming results.
 - Parameters: GTPL central values from `context/vehicle.md` (m0 80 kg, T 400–1000 N, α = 1/(180 g0) = 5.66e-4 s/m, δ 15°,
-  J⊥ 63.6 kg m², L 0.589 m, gimbal slew 100°/s). The usable body rate is 0.3–0.5 rad/s, and ω = 0.4 rad/s is used in the constrained studies.
+  J⊥ 63.6 kg m², L 0.589 m, gimbal slew 100°/s). The inertia and lever arm are the uncorrected values; the vehicle has 25.10 kg m² and 0.580 m
+  (`context/vehicle.md` section 1). This affects only the torque-coupled model M3 here, which neither paper cites. The usable body rate is 0.3–0.5 rad/s, and ω = 0.4 rad/s is used in the constrained studies.
   Mars-like set: m0 1905 kg, Isp 225 s, 6×3100 N cos 27°, throttle 0.3–0.8, g = 3.71, after Açıkmeşe & Ploen 2007.
   Its attitude numbers are assumptions.
 

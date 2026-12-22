@@ -77,6 +77,10 @@ penalty and the printed (P) leaves out. So the code solves the program the proof
    fails as stated. Both are off by default and in `LandingGuidance`. One line in §2 ("the shipped defaults") is
    enough.
 
+   *Added 2026-12-21, on point 4:* the vehicle's inertia was corrected after this check (`context/vehicle.md` section 1). ε is now 0.541 m full
+   and varies more: 3 to 4 % over a landing, 21 % until the oxidizer is gone. The theorem holds for any constant ε, so the
+   check of the proof stands; the numbers in point 4 and the constants in the table above are the old values.
+
 Smaller, for §10 if space allows: (M2) has no jet-damping term. With a mass flow of about 0.4 kg/s and a nozzle exit 0.6 to
 0.8 m from the CG the damping torque is below 0.3 kg m²/s times the rate, against J_t ≈ 60 kg m², so it is
 negligible, but it belongs in the list of things outside the model.

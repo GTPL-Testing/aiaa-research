@@ -23,9 +23,9 @@ where T_a is the axial part and T_⊥ the part the gimbal deflects sideways. Rol
     (M2)  J_t ω̇ = (−L b) × T
     (M3)  ṁ = −α ‖T‖
 
-**Assumption CoP.** ε := J_t/(m L) is constant along the flight. (For our vehicle ε = 1.35 m. From the sim-plant mass
-table it varies by about 1 % over a burn of 4 kg from full, which covers a 50 m hop (about 3 kg), 2.2 % down to 70 kg and
-4.0 % over the whole propellant load; §10.)
+**Assumption CoP.** ε := J_t/(m L) is constant along the flight. (For our vehicle ε = 0.541 m when full. From the corrected
+sim-plant mass table it grows by 3 to 4 % over the 3 to 4 kg that a landing burns, 21 % until the oxidizer is gone and 28 % to
+the empty vehicle; §10.)
 
 Actuator limits: T_min ≤ ‖T‖ ≤ T_max, gimbal angle δ with tan δ = ‖T_⊥‖/T_a at most δ_max, tilt of b from vertical at
 most θ_max < 90°.
@@ -261,10 +261,10 @@ minimum final time for in-air descents, up to 0.4 s on 4 s pad hops (`solver/RES
 |---|---|
 | Gimbal slew rate and throttle slew rate | not constrained by (P); evaluated exactly on each plan by `flatcert.check_limits`, and a replan that fails is not flown |
 | Altitude floor and glide slope on the CG | imposed at sampled instants with a soft slack, as in planners B and S |
-| Assumption CoP for the real vehicle | modelling assumption. Sim-plant table: ε = 1.352 m (wet), 1.340 m (75 kg), 1.321 m (70.4 kg). To be confirmed from measured mass properties |
+| Assumption CoP for the real vehicle | modelling assumption. Sim-plant table: ε = 0.541 m (79.9 kg), 0.568 m (74.9 kg), 0.594 m (70.9 kg), 0.656 m (62.1 kg, oxidizer gone). To be confirmed from measured mass properties |
 | Rigid, lag-free gimbal; zero roll rate; no aerodynamics; exact state knowledge | outside the model; handled by the tracking loop and replanning, tested by Monte Carlo only |
 | Machine checking | Done (2026-12-21). Theorem F, Lemmas 1 to 6 and uniqueness are checked in Lean 4 for a piecewise-quintic y: `LcvxObstruction.Soundness.soundness_spline` (`lean/SOUNDNESS.md`). The formal proof found no error; it needs the rows to be read together in Lemma 5 (p ≥ ℓ_b forces q ≥ 0, without which the σ row alone is not convex), J_t = m(t)εL(t) at every instant, and only ⟨e_z, b₀⟩ > 0 rather than the tilt bound on b₀ |
 | Optimality | none claimed. The fuel is an upper bound. Since 2026-12-20 the gap is bounded per plan from below by a certified continuous-time fuel bound (`solver/gtpl_guidance/fuelbound.py`): at most 0.73 % on the eight in-air scenarios |
 | Exact versus numerical feasibility | Theorem F is stated for exact feasibility. A numerical solution violates the rows of (P) by up to the solver tolerance (about 1e-6 here; Clarabel can return `optimal_inaccurate`, which `FCG.solve` accepts), and the margin between planning and physical limits (440 N against 400 N, 10° against 15°) absorbs it; each plan is also checked by `flatcert.check_limits` before it is flown (independent check, `numerics/independent-check/THEOREM-F.md` point 1) |
 | Which program | the shipped defaults. `FCG(..., centre_gimbal_at_td=False)` drops u″_xy(t_f) = 0 and `solve(..., soft_terminal=True)` turns the final position into a penalty; with either, conclusion 2 does not hold as stated |
-| Jet damping | not in (M2). With a mass flow near 0.4 kg/s and the nozzle exit 0.6 to 0.8 m from the CG it is below 0.3 kg m²/s times the rate, against J_t ≈ 60 kg m², so negligible, but outside the model |
+| Jet damping | not in (M2). With a mass flow near 0.4 kg/s and the nozzle exit 0.6 to 0.8 m from the CG it is below 0.3 kg m²/s times the rate, against J_t ≈ 25 kg m², a damping rate of about 0.01 1/s, so negligible, but outside the model |

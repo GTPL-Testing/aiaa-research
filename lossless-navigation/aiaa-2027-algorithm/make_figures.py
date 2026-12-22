@@ -44,7 +44,7 @@ def fig_schematic():
     b = np.array([np.sin(th), np.cos(th)])
     n = np.array([np.cos(th), -np.sin(th)])
     cg = np.array([0.0, 0.0])
-    L, eps, half_w, top = 0.59, 1.35, 0.17, 1.72
+    L, eps, half_w, top = 0.58, 0.54, 0.17, 1.72
     piv, cop, nose = cg - L * b, cg + eps * b, cg + top * b
     body = Polygon([piv - half_w * n, piv + half_w * n, nose + half_w * n, nose - half_w * n], closed=True,
                    fc='#eeeeea', ec=INK, lw=0.8, zorder=1)
@@ -145,7 +145,7 @@ def fig_example():
 
 def fig_touchdown():
     """Closed-loop touchdown accuracy with computation time counted: successive convexification vs this work."""
-    fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.45), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.15), sharey=True)
     series = (('Slat', 'Successive convexification', BLUE, 'o'), ('F10plainown', 'Single convex program (this work)', AQUA, '^'))
     for ax, scen, tag in zip(axes, ('inair', 'hop'), ('a)', 'b)')):
         d = json.load(open(os.path.join(SOLVER, 'results', f'mc_{scen}_flat.json')))
@@ -157,7 +157,7 @@ def fig_touchdown():
                        label=name, zorder=3)
         ax.set_xscale('log')
         ax.set_xlim(0.02, 40)
-        ax.set_ylim(0, 1.0)
+        ax.set_ylim(0, 1.2)
         ax.set_xticks([0.1, 1, 10])
         ax.set_xticklabels(['0.1', '1', '10'])
         ax.set_xlabel('Lateral error at touchdown, cm')

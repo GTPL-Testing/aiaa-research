@@ -5,6 +5,9 @@ mpmath, python-flint 0.9.0 (FLINT/Arb), casadi). Audited versions: `math/06-pure
 long-horizon §5.6 added during the audit is **not** covered), `numerics/proof-tvc/{certificate2.py, localize.py,
 verify_cert.py, witness_nl.py}` and the stored certificates `cert2_*_1.0_0.25_*.npz`, witnesses `witness_{cone,box}_1.0_0.25.npy`.
 
+> Computed with J_t = 63.6 kg m², L = 0.589 m (ε = 1.352 m). For the corrected vehicle (ε = 0.542 m) the held-roll results transfer by
+> Lemma S of `math/06-pure-tvc.md`. The roll-free case (TVC-1R) does not transfer.
+
 ## 0. Verdict
 
 | Component | Verdict | Notes |

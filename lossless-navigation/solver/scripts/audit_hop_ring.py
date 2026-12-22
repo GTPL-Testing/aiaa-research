@@ -35,7 +35,7 @@ def main():
     veh, cfg = default_vehicle(), default_config(glide_slope=None)
     B, F = AACG(veh, cfg), FCG(veh, cfg, S=16)
     out = []
-    for v0z in [6.0, 6.1, 6.2, 6.3, 6.4]:
+    for v0z in [6.36, 6.40, 6.44, 6.48, 6.52]:  # the ring opens in this band; 6.0 to 6.4 has none
         for d in [0.0, 1.0, 2.0, 3.0]:
             r0, v0, tgt = np.array([0, 0, 1.5]), np.array([0, 0, v0z]), np.array([d, 0, 1.5])
             p3 = solve_3dof_relaxation(r0, v0, 80.0, tgt, TF, veh, cfg)

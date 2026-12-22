@@ -14,8 +14,8 @@ Coordinates: body +Z is the thrust axis (up through the nose), engine/gimbal at 
 5. **Nothing in the stack limits attitude rate.** No explicit angular-rate or tilt-rate constraint in guidance or MPC; the only limits are the gimbal box (+-15 deg/axis), a gimbal step clamp (2 deg per 20 ms) and a thrust step clamp (40 N per 20 ms).
 6. **LCvx trajectories contain thrust-direction jumps the vehicle cannot follow** (Section 5.5): tilt 14.8 deg -> 0 deg in 24 ms, and an azimuth flip of 180 deg, in the ZOH solutions in `guidance/LosslessConvexification/lossless_compare/output/`.
 7. **The relaxation is not tight in the stored solutions:** delivered thrust m*||u|| is 296 N in the min-thrust arc although sigma*m = 400 N (Section 5.4).
-8. **MPC plant/model mismatch:** controller uses I = diag(6.65, 6.65, 2.3), lever arm 0.286 m; the simulator plant has I_xx of 40 to 64 kg m^2 and lever arm 0.54 to 0.59 m. The controller thinks it has ~4.6x more angular acceleration than the plant (Section 4).
-9. **The centre of percussion barely moves.** ε = I_xx/(m L) is 1.32 to 1.37 m across the whole mass table (Section 1). The recommended landing algorithm (`LANDING-ALGORITHM.md`, added 2026-11-10) relies on this.
+8. **MPC plant/model mismatch:** controller uses I = diag(6.65, 6.65, 2.3), lever arm 0.286 m; the simulator plant has I_xx of 21 to 25 kg m^2 and lever arm 0.54 to 0.58 m. The controller thinks it has ~1.9x more angular acceleration than the plant (Section 4).
+9. **The centre of percussion moves slowly.** ε = I_xx/(m L) is 0.541 m full and rises about 3 % over a landing and 21 % by oxidizer depletion (Section 1). The landing algorithm (`LANDING-ALGORITHM.md`, added 2026-11-10) assumes it is constant along one plan and re-reads it at every replan.
 
 ## 1. Mass properties
 
@@ -38,32 +38,32 @@ Source of truth for the physical vehicle model: `simulations/RocketSimulation/ru
 | Benchmarks / python / README | dry 50, fuel 30 (wet 80) | guidance/LosslessConvexification/lossless.py:131-133; lossless_compare/src/main.rs:34-35 |
 
 **Centre of mass.** Offsets are measured from the frame CoM, +Z toward the nose. Gimbal pivot is at (-0.02, -0.01, -0.24) m from the frame CoM (sim/rocket_dynamics.rs:286); TVC module CoM is 0.25 m below the pivot (:287); N2 tank at z = +0.76 m (:279), N2O tank at z = +0.592 m (:283).
-I re-implemented `get_com_offset`/`get_moi` (:618-663) in `/private/tmp/claude-501/-Users-aneesh--claude-spares-spare-Wsq0nM/62624014-ca2b-46e1-ab20-060a17497411/scratchpad/moi.py`; it reproduces the logged t=0 value (simulation.csv: com_z = 0.349 m, I_xx = 63.58). **[derived]**
 
-| State | mass (kg) | CoM above frame CoM (m) | I_xx = I_yy (kg m^2) | I_zz (kg m^2) | gimbal lever arm L (m) |
+**Corrected 2026-12-21.** Earlier versions of this file listed I_xx = 63.6 (wet) to 40.2 (dry) kg m^2. Those came from an old
+parallel-axis sum in the simulator that shifted each part by (offset + CoM) instead of (offset - CoM). The `lander` repository has since fixed the sum
+(`Rocket::mass_properties`, checked there against an independent calculation; the same values are in
+`vehicles/monarch/vehicle.toml`). The table is that function's output along a constant 700 N burn from full until the oxidizer
+runs out, and for the empty vehicle.
+
+| State | mass (kg) | I_xx = I_yy (kg m^2) | I_zz (kg m^2) | gimbal lever arm L (m) | ε = I_xx/(m L) (m) |
 |---|---|---|---|---|---|
-| Wet (5 N2, 16 N2O, 3 paraffin) | 79.88 | 0.349 | 63.6 | 3.74 | 0.589 |
-| After ~24 s (N2O 8.67, N2 2.8) | 70.37 | 0.316 | 51.7 | 3.72 | 0.556 |
-| Propellant gone, N2 kept | 60.88 | 0.341 | 48.6 | 3.69 | 0.581 |
-| Fully dry | 55.88 | 0.303 | 40.2 | 3.68 | 0.543 |
+| Full (5 N2, 16 N2O, 3.02 paraffin) | 79.90 | 25.10 | 3.78 | 0.580 | 0.541 |
+| 9 s | 76.90 | 24.49 | 3.76 | 0.572 | 0.556 |
+| 18 s | 73.90 | 24.01 | 3.74 | 0.566 | 0.574 |
+| 28 s | 70.89 | 23.61 | 3.71 | 0.561 | 0.594 |
+| 37 s | 67.88 | 23.28 | 3.69 | 0.558 | 0.615 |
+| 46 s | 64.88 | 23.00 | 3.67 | 0.557 | 0.636 |
+| 54 s, oxidizer gone (N2 and 1.17 paraffin left) | 62.07 | 22.74 | 3.65 | 0.559 | 0.656 |
+| Empty | 55.88 | 21.06 | | 0.543 | 0.694 |
 
-L = |gimbal_z - com_z| = 0.24 + com_z (sim/rocket_dynamics.rs:419 passes `frame_com_to_gimbal - com_offset` as the lever arm). The wet I_xx and CoM are confirmed by the logged run: `simulations/RocketSimulation/rust_rocket_sim/simulation.csv` (t=0: i_xx 63.58, com_z 0.349; t=24.37: i_xx 51.80, com_z 0.303).
+The throttle history changes these values by less than 1 % at equal mass (checked at 550 N). The plant's inertia also has a small product
+I_xy = 0.35 kg m^2, which the planners ignore.
 
-**Inertia vs fuel.** Components: frame 6.65/6.65/2.3 (+ products 0.35, -0.02) (:289-291); N2 tank wet 1.0075 / dry 0.9275 about its own CoM (:292-297), interpolated by N2 fraction; N2O tank (dry) 1.31/1.31/0.21 (:299-302) plus the liquid; TVC module 0.84 wet / 0.64 dry (:304-309), interpolated by paraffin fraction. Total I_xx falls ~37% from wet to dry (63.6 -> 40.2) **[derived]**. The code does not add the liquid-N2O and pressurant cylinder inertias to the sum (computed at :644-646 but unused in `moi`, :657-661) and does not parallel-axis-shift the frame inertia to the combined CoM; both are small, but the wet I_xx is therefore approximate.
+**Centre of percussion.** The landing algorithm plans the point a distance ε above the CoM on the body axis and assumes ε
+stays constant along a plan. From the table, ε grows by 3 to 4 % over the 3 to 4 kg that a landing burns, by 21 % until the
+oxidizer is gone, and by 28 % to the empty vehicle. These come from the simulator's mass model. Measured mass properties of the
+real vehicle are needed before flight.
 Slosh model exists (`sloshing_sim.rs`, `SloshModel::default()`), not needed for guidance.
-
-**Centre of percussion (added 2026-11-10).** The landing algorithm (`LANDING-ALGORITHM.md`) plans the point a distance
-ε = I_xx/(m L) above the CoM on the body axis, and assumes ε stays constant as propellant burns. From the table above **[derived]**:
-
-| State | mass (kg) | ε = I_xx/(m L) (m) |
-|---|---|---|
-| Wet | 79.88 | 1.352 |
-| After ~24 s | 70.37 | 1.321 |
-| Propellant gone, N2 kept | 60.88 | 1.374 |
-| Fully dry | 55.88 | 1.325 |
-
-Over a descent (about 80 to 75 kg) ε moves by about 1 %; over the whole table by ±2 %. These come from the simulator's mass model,
-which the paragraph above says is approximate. Measured mass properties of the real vehicle are needed before flight.
 
 **Legacy, not the lander:** `monoprop-firmware/firmware/src/Loop/loopFirmware.cpp:44` (inertia 0.0094 kg m^2, m = 0.05 kg) and `simulations/DynamicsModel/FHL-DM/fhl-dyn-model.py:70-84` are small test-article models with TODO placeholders.
 
@@ -104,10 +104,10 @@ Consequences for LCvx: because O/F changes with throttle and fuel regression, md
 | Gimbal angular acceleration limit | none anywhere (legacy MATLAB has `gimbal_acceleration = 2 % TODO`) | simulations/DynamicsModel/monocopter_dynamics_model.m:75-77 |
 | Experimental gimbal-rate MPC | control/MPC2: u = gimbal rates, bound 50 deg/s; lever arm d = 1.0 (placeholder) | control/MPC2/src/mpc_crate.rs:45-46,86,526 |
 | Engine lever arm used by MPC model | d = 0.286 m ("TODO: make customizable") | control/MPC/src/mpc_crate.rs:209 |
-| Lever arm of the sim plant | 0.543 to 0.589 m (Section 1) | sim/rocket_dynamics.rs:419 |
+| Lever arm of the sim plant | 0.543 to 0.580 m (Section 1) | sim/rocket_dynamics.rs:419 |
 | Torque on the plant | tau = (r_gimbal - r_com) x F_thrust (+ reaction term from engine inertia, `engine_inertia` 8 to 3 kg m^2 are placeholders "TODO fix these values") | sim/device_sim.rs:557-566, 574-606 |
 | RCS (roll only) | N2 cold gas, 10 N per thruster, arm 0.15 m, torque per valve pair = 2*10*0.15 = 3 N m, N2 use 0.1 kg/s per valve; placeholders "TODO update" | sim/device_sim.rs:664-666, 704; |
-| Roll acceleration | 3 / 3.74 = 0.80 rad/s^2 (wet) **[derived]** | |
+| Roll acceleration | 3 / 3.78 = 0.79 rad/s^2 (wet) **[derived]** | |
 | Roll controller | bang-bang with dead band, 10 Hz, kp 15.35, kd 9.69, fire threshold 1.5 | Lander/src/algorithms/rcs.rs:17-25 |
 | Flight tilt termination | max_tilt 30 deg (but checked on first Euler angle, not true tilt, see code note) | Lander/src/state.rs:50; Lander/src/fsm/mod.rs:497-505 |
 | Sim "exceeded angle" flag | tilt > 15 deg (cos < 0.9659) | simulations/.../simulation.rs:167-172 |
@@ -125,27 +125,27 @@ Assumptions: thrust magnitude = full T, gimbal at its mechanical limit on one ax
 
 | Case | T (N) | L (m) | I_xx (kg m^2) | tau_max (N m) | alpha_max (rad/s^2) |
 |---|---|---|---|---|---|
-| Plant, wet, rho1 = 0.4 | 400 | 0.589 | 63.6 | 61.0 | **0.96** |
-| Plant, wet, flight min | 300 | 0.589 | 63.6 | 45.7 | 0.72 |
-| Plant, wet, max | 1000 | 0.589 | 63.6 | 152.4 | **2.40** |
-| Plant, mid-burn, 700 N | 700 | 0.556 | 51.7 | 100.7 | 1.95 |
-| Plant, dry, 400 N | 400 | 0.543 | 40.2 | 56.2 | 1.40 |
-| Plant, dry, max | 1000 | 0.543 | 40.2 | 140.5 | **3.50** |
+| Plant, wet, rho1 = 0.4 | 400 | 0.580 | 25.10 | 60.1 | **2.39** |
+| Plant, wet, flight min | 300 | 0.580 | 25.10 | 45.1 | 1.79 |
+| Plant, wet, max | 1000 | 0.580 | 25.10 | 150.2 | **5.98** |
+| Plant, mid-burn, 700 N | 700 | 0.561 | 23.61 | 101.6 | 4.30 |
+| Plant, dry, 400 N | 400 | 0.543 | 21.06 | 56.2 | 2.67 |
+| Plant, dry, max | 1000 | 0.543 | 21.06 | 140.5 | **6.67** |
 | MPC internal model, 300 N | 300 | 0.286 | 6.65 | 22.2 | 3.34 |
 | MPC internal model, 400 N | 400 | 0.286 | 6.65 | 29.6 | 4.45 |
 | MPC internal model, 1000 N | 1000 | 0.286 | 6.65 | 74.0 | **11.1** |
 
-So the true envelope is alpha_max ~ 0.7 to 3.5 rad/s^2 (0.96 wet/ρ1 .. 2.4 wet/max is the pessimistic range); the MPC model overestimates by ~4.6x. Note torque and lateral force are the same gimbal action: at 1000 N the lateral acceleration is T sin(delta)/m = 3.2 to 4.3 m/s^2 for 80 to 60 kg.
+So the envelope is alpha_max ~ 1.8 to 6.7 rad/s^2 (2.4 wet/ρ1 .. 6.0 wet/max for a full vehicle); the MPC model overestimates by ~1.9x. Note torque and lateral force are the same gimbal action: at 1000 N the lateral acceleration is T sin(delta)/m = 3.2 to 4.3 m/s^2 for 80 to 60 kg.
 
 Rest-to-rest rotation by Delta (bang-bang, gimbal alternately at +-limit): t = 2 sqrt(Delta/alpha), omega_peak = sqrt(alpha Delta).
 
 | alpha (rad/s^2) | time for 15 deg | peak omega |
 |---|---|---|
-| 1.0 (wet, ρ1) | 1.02 s | 0.51 rad/s = 29 deg/s |
-| 2.4 (wet, max T) | 0.66 s | 0.79 rad/s = 45 deg/s |
-| 3.5 (dry, max T) | 0.55 s | 0.96 rad/s = 55 deg/s |
+| 2.4 (wet, ρ1) | 0.66 s | 0.79 rad/s = 45 deg/s |
+| 6.0 (wet, max T) | 0.42 s | 1.25 rad/s = 72 deg/s |
+| 6.7 (dry, max T) | 0.40 s | 1.32 rad/s = 76 deg/s |
 
-Realistic pitch/yaw rate envelope: **|omega| of about 0.3 to 0.5 rad/s sustained (17 to 29 deg/s) and |omega_dot| <= 1 (conservative) to 2.4 rad/s^2**, since a 50% derating is needed for a real controller that also has to stop the rotation. The realized rates in the logged MPC-in-the-loop sim are far lower: max |gyro| 0.045, 0.143, 0.019 rad/s (x, y, z) and max tilt 7.0 deg over a 24 s ascent-phase run (`simulations/.../flight_data.csv`, **[derived]**); angular rate peaks are tracked by the MPC cost, not constrained.
+Realistic pitch/yaw rate envelope: **|omega| of about 0.4 to 0.6 rad/s sustained and |omega_dot| <= 1.2 (conservative) to 2.4 rad/s^2**, since a 50% derating is needed for a real controller that also has to stop the rotation. The realized rates in the logged MPC-in-the-loop sim are far lower: max |gyro| 0.045, 0.143, 0.019 rad/s (x, y, z) and max tilt 7.0 deg over a 24 s ascent-phase run (`simulations/.../flight_data.csv`, **[derived]**); angular rate peaks are tracked by the MPC cost, not constrained.
 
 Explicit attitude-rate or acceleration limits in controller code: **none**. Closest: MPC cost weights on omega (diag 100 or 500 on wx, wy; `Lander/src/algorithms/control.rs:79,89`, descent tuning 11491 on wx,wy :272), quaternion weights on (qx,qy) (6000 to 742900), the gimbal box, and the FSM 2 deg/tick clamp.
 
@@ -204,8 +204,8 @@ Evidence computed from stored ZOH trajectories (`lossless_compare/output/*/long/
 | Case | tf (s) | Behaviour of thrust direction | Required rate/accel |
 |---|---|---|---|
 | Direct descent (x0 = 0,0,50) | 7.01 | purely vertical, tilt 0 | none |
-| Offset descent (x0 = 10,20,50) | 7.23 | tilt 10 -> 15 deg (t ~ 2.5 s, saturated at the cone for ~1 s) -> 0.8 deg (t ~ 4 s) -> 13 deg at touchdown | peak direction rate 26 to 31 deg/s (0.46 to 0.55 rad/s) over 0.25 s; needs ~1 rad/s^2 for 1 s swings: borderline at wet/ρ1 (alpha 0.96) |
-| Offset limited-speed (v_max = 5), 11.975 s | 11.98 | tilt 14.8 -> 11.5 -> **0 deg within 24 ms at t = 1.33 s**; 1.2 -> 14.3 deg in 24 ms at t = 10.45 s; 14.9 -> 3.2 deg in 36 ms at t = 10.9 s; **azimuth flip -117 -> +63 deg at t = 10.93 s** | instantaneous direction rate up to 922 deg/s (0.0125 s samples); 119 deg/s averaged over 0.25 s; a 15 deg step in 0.25 s needs alpha = 4 Delta/t^2 ~ 17 rad/s^2, in 24 ms ~ 1800 rad/s^2, versus a plant limit of 1 to 3.5 |
+| Offset descent (x0 = 10,20,50) | 7.23 | tilt 10 -> 15 deg (t ~ 2.5 s, saturated at the cone for ~1 s) -> 0.8 deg (t ~ 4 s) -> 13 deg at touchdown | peak direction rate 26 to 31 deg/s (0.46 to 0.55 rad/s) over 0.25 s; needs ~1 rad/s^2 for 1 s swings: within wet/ρ1 (alpha 2.4) |
+| Offset limited-speed (v_max = 5), 11.975 s | 11.98 | tilt 14.8 -> 11.5 -> **0 deg within 24 ms at t = 1.33 s**; 1.2 -> 14.3 deg in 24 ms at t = 10.45 s; 14.9 -> 3.2 deg in 36 ms at t = 10.9 s; **azimuth flip -117 -> +63 deg at t = 10.93 s** | instantaneous direction rate up to 922 deg/s (0.0125 s samples); 119 deg/s averaged over 0.25 s; a 15 deg step in 0.25 s needs alpha = 4 Delta/t^2 ~ 17 rad/s^2, in 24 ms ~ 1800 rad/s^2, versus a plant limit of 2.4 to 6.7 |
 
 Throttle: stored solutions are bang-bang (400 -> 1000 N steps). `max_thrust_rate_change.csv` (rust_lossless/ and lossless_compare/output/) reports peak |dT/dt| from 1.3e3 N/s (dt = 0.5 s) up to 1.6e5 N/s (dt = 0.0125 s); the flight clamp is 2000 N/s (actuator.rs:35) and the MTV implies ~2000 N/s, so step throttle changes take ~0.3 s in reality **[derived]**. A script `compute_max_thrust_rate_change.py` and git message "thrust rate plot" (guidance repo, 2026-02-27) show the team looked at thrust-rate, but there is **no analogous check on thrust-direction rate**, and no comment or issue about attitude rate versus the pointing cone. Relevant git-log notes: "infeasibilities exist when end constraints are applied" (guidance, 2025-11-24); "Tuning to reduce velocity error and tilts" (flight software, 2026-08-06).
 
@@ -242,7 +242,7 @@ Measured hot-fire/test data (Testing/) could not be used (git-lfs pointers); the
 | 5 | Thrust bounds | 400/1000 (python, benchmarks, README), 400/900 (sim algorithms.rs:352-353), 300/1000 (flight guidance), MPC 300/1200 (control.rs:101-102) overridden to 300/1000 (autopilot.rs:25); mock max 1200 (physics.rs:12); sim plant log 300 to 999 N |
 | 6 | rho1/rho2 | 0.30, 0.40, 0.444 |
 | 7 | alpha / Isp | 180 s (guidance, FSM) versus 216 to 218 s (sim plant, O/F ~7; 198.6 s at 300 N) versus 160 s (mock) |
-| 8 | MPC inertia and lever arm | MPC model I = 6.65/6.65/2.3, d = 0.286 m (control.rs:156-159, mpc_crate.rs:209) versus plant I_xx 40 to 64, L = 0.54 to 0.59 m (Section 1); MPC2 uses d = 1.0; `get_moi_mpc` (full plant inertia) exists but is only called in `old_main.rs:162` |
+| 8 | MPC inertia and lever arm | MPC model I = 6.65/6.65/2.3, d = 0.286 m (control.rs:156-159, mpc_crate.rs:209) versus plant I_xx 21 to 25, L = 0.54 to 0.58 m (Section 1); MPC2 uses d = 1.0; `get_moi_mpc` (full plant inertia) exists but is only called in `old_main.rs:162` |
 | 9 | Gimbal dynamics | 100 deg/s clamp in FSM, actuator model (86 deg/s) unused, MATLAB legacy "gimbal_speed = 5 TODO", MPC2 50 deg/s |
 | 10 | Glide slope | 0.05 deg (flight, sim) i.e. inactive; 5 deg README; 10 deg compare; 1e-7 deg rust main |
 | 11 | v_max | 5 m/s (benchmarks), 15 and 50 (flight), 5.0 (sim algorithms.rs:348) |
@@ -254,4 +254,4 @@ Measured hot-fire/test data (Testing/) could not be used (git-lfs pointers); the
 
 ## 8. Parameters recommended for research (with ranges)
 
-See `comms/reports/vehicle-context.md` for the table. Central values: m_wet = 80, m_dry = 50 (benchmark) or 55.88 (physical), rho1 = 400 N, rho2 = 1000 N (rho1/rho2 = 0.4; 0.3 to 0.444 range), alpha = 5.66e-4 kg/(N s) (Isp 180 s; sim 216 s gives 4.7e-4), delta = 15 deg, J = 40 to 64 kg m^2 (pitch/yaw), L = 0.54 to 0.59 m, alpha_max = 0.96 to 3.5 rad/s^2, tf = 7 s (unconstrained 50 m drop) to 12 s (5 m/s cap).
+See `comms/reports/vehicle-context.md` for the table. Central values: m_wet = 80, m_dry = 50 (benchmark) or 55.88 (physical), rho1 = 400 N, rho2 = 1000 N (rho1/rho2 = 0.4; 0.3 to 0.444 range), alpha = 5.66e-4 kg/(N s) (Isp 180 s; sim 216 s gives 4.7e-4), delta = 15 deg, J = 21 to 25 kg m^2 (pitch/yaw), L = 0.54 to 0.58 m, alpha_max = 2.4 to 6.7 rad/s^2, tf = 7 s (unconstrained 50 m drop) to 12 s (5 m/s cap).
