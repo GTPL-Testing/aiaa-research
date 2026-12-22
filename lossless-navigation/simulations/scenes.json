@@ -1,0 +1,20 @@
+{
+  "title": "Papers",
+  "scenes": [
+    {"file": "inair.json", "id": "algorithm", "name": "CoP-SOCP and SCvx", "lanes": [[0, 0], [6, 0]], "look": [0.1, -1, 0.14],
+     "text": "The algorithm paper's planner against the standard one (SCvx) on the same descent, with the same wind, gusts, noise and engine error. Each plan takes effect only once its solver has finished. The flights are drawn 6 m apart.",
+     "notes": ["This is the in-air case where both land furthest from the center. All 40 cases land with either planner.",
+               "Dashed: the plan being flown. CoP-SOCP replans up to 10 times a second and SCvx up to twice."]},
+    {"file": "slow_hop.json", "id": "slow-computer", "name": "Slow computer", "lanes": [[0, 0], [6, 0]], "look": [0.1, -1, 0.14],
+     "text": "A pad hop on a flight computer four times slower. CoP-SOCP still replans in time. SCvx flies on old plans and comes down at 1.0 m/s, tilted 6°. The flights are drawn 6 m apart.",
+     "notes": ["On the slow computer CoP-SOCP lands all 30 hops within the paper's limits (1 m/s, 1 m and 5°). SCvx lands 19."]},
+    {"file": "witness.json", "id": "mirrored-landings", "name": "Mirrored landings", "lanes": [[4, 0], [-4, 0], [0, 0]], "ghosts": [2], "look": [0, -1, 0.1],
+     "text": "Why no lossless convex program exists. Two mirrored flights dive at minimum throttle while tipping over, then brake, and both land. A convex program that allows both must also allow their average, and the average needs less thrust than the engine can give.",
+     "notes": ["The flights are drawn 4 m apart. Their real starting points are only 0.9 m apart.",
+               "Ideal flights from the proof: constant mass, and a thrust direction that swings instantly when the braking starts."]},
+    {"file": "hop_ring.json", "id": "hop-ring", "name": "Hop ring", "colors": [0, 0, 0, 0, 1], "ghosts": [4], "width": 4, "untagged": ["Landing 1", "Landing 2", "Landing 3", "Landing 4"], "look": [0.7, -1, 0.75],
+     "text": "Launched straight up at 6.44 m/s with 4 s to land, the vehicle is going too fast to come back down on its launch point. It has to tilt to lose lift, and tilting carries it sideways, so the places it can land form a ring.",
+     "notes": ["Solid: a full rigid-body solution, turned to four sides. Gray: what the 3-DOF relaxation reports as optimal.",
+               "No landing on the launch point was found from any starting guess. That is evidence, not a proof."]}
+  ]
+}
